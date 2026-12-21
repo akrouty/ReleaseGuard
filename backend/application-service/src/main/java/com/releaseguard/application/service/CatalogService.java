@@ -91,7 +91,7 @@ public class CatalogService {
         DeploymentEnvironment e=environments.lockById(id).orElseThrow(this::missing);
         int version=policies.findByEnvironmentIdOrderByVersionDesc(id).stream().mapToInt(PolicyVersion::getVersion).max().orElse(0)+1;
         PolicyVersion p=new PolicyVersion(); p.setEnvironment(e); p.setVersion(version); p.setStatus(PolicyStatus.DRAFT);
-        p.setCreatedBy("UNAUTHENTICATED"); p.setCreatedAt(Instant.now()); p.setManualApprovalRequired(in.manualApprovalRequired());
+        p.setCreatedBy(com.releaseguard.security.CurrentUser.subject()); p.setCreatedAt(Instant.now()); p.setManualApprovalRequired(in.manualApprovalRequired());
         p.setMaxReportAgeHours(in.maxReportAgeHours()); p.setRules(new ArrayList<>()); rules(p,in);
         return mapper.view(policies.save(p));
     }

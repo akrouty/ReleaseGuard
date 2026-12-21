@@ -44,7 +44,7 @@ public class ReleaseService {
             if(!applications.application(in.applicationId()).active()) throw invalid("Application inactive");
         } catch(FeignException e) { throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,"Application service unavailable"); }
         Release r=new Release(); r.setApplicationId(in.applicationId()); r.setVersionLabel(in.versionLabel());
-        r.setCommitSha(in.commitSha()); r.setCreatedBy("UNAUTHENTICATED"); r.setCreatedAt(Instant.now());
+        r.setCommitSha(in.commitSha()); r.setCreatedBy(com.releaseguard.security.CurrentUser.subject()); r.setCreatedAt(Instant.now());
         return view(releases.save(r));
     }
     @Transactional(readOnly=true)
@@ -126,7 +126,7 @@ public class ReleaseService {
             throw invalid("Policy does not match release environment");
         ReleaseSubmission s=new ReleaseSubmission(); s.setRelease(r); s.setBundle(b); s.setEnvironmentId(in.environmentId());
         s.setPolicyId(resolved.policy().id()); s.setPolicySnapshot(encode(resolved.policy()));
-        s.setRequestedBy("UNAUTHENTICATED"); s.setRequestedAt(Instant.now()); s.setWorkflowStatus(WorkflowStatus.PENDING);
+        s.setRequestedBy(com.releaseguard.security.CurrentUser.subject()); s.setRequestedAt(Instant.now()); s.setWorkflowStatus(WorkflowStatus.PENDING);
         s.setManualApprovalRequired(resolved.policy().manualApprovalRequired());
         String eventId=UUID.randomUUID().toString();
         s.setRequestEventId(eventId);

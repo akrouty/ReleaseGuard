@@ -12,7 +12,16 @@ import java.util.List;
 @RequestMapping("/api")
 public class ReleaseController {
     private final ReleaseService service;
-    public ReleaseController(ReleaseService service) { this.service=service; }
+    private final com.releaseguard.release.service.ApprovalService approvals;
+    public record ApprovalInput(@jakarta.validation.constraints.NotNull com.releaseguard.release.service.ApprovalService.Decision decision,
+        @jakarta.validation.constraints.NotBlank @jakarta.validation.constraints.Size(max=1000) String comment) {}
+    public ReleaseController(ReleaseService service,com.releaseguard.release.service.ApprovalService approvals) {
+        this.service=service; this.approvals=approvals;
+    }
+    @PostMapping("/submissions/{id}/approval")
+    public com.releaseguard.release.service.ApprovalService.View approval(@PathVariable Long id,@Valid @RequestBody ApprovalInput in) {
+        return approvals.review(id,in.decision(),in.comment());
+    }
     private Pageable page(Pageable p) { return PageRequest.of(p.getPageNumber(),Math.min(p.getPageSize(),100),Sort.by("id")); }
     @PostMapping("/releases")
     public ResponseEntity<ReleaseView> create(@Valid @RequestBody ReleaseInput in) { return ResponseEntity.status(201).body(service.create(in)); }

@@ -46,3 +46,5 @@ Ce projet est académique et doit rester compréhensible par l'étudiant à la s
 Les références restent à la racine. Le réacteur Maven et les services se trouvent dans `backend/`. Les dossiers `frontend/` et `rapport/` sont réservés. Suivre les phases du cahier des charges avant de développer de nouveaux services.
 
 Le réacteur `backend/pom.xml` contient les six services et le module `event-contracts` pour les enveloppes RabbitMQ. Les migrations appartiennent à chaque service métier et chaque service dispose de sa propre base MySQL. Le script `backend/scripts/verify-phase4.py` exerce les parcours asynchrones via Gateway sur une installation locale démarrée. Il conserve les données de démonstration.
+
+La phase 5 ajoute le module `security-common` pour les règles d’accès et les rôles JWT. Les trois services métier contrôlent leurs accès directs. Les utilisateurs de test Keycloak restent temporaires.

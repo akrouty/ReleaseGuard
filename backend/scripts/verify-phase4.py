@@ -8,10 +8,10 @@ import uuid
 
 BASE = os.environ.get("GATEWAY_URL", "http://localhost:8888").rstrip("/")
 
-def request(path, body=None):
+def request(path, body=None, role="DEVELOPER"):
     req = urllib.request.Request(BASE + path,
         data=json.dumps(body).encode() if body is not None else None,
-        headers={"Content-Type": "application/json"})
+        headers={"Content-Type": "application/json", "Authorization": "Bearer " + os.environ[role + "_ACCESS_TOKEN"]})
     with urllib.request.urlopen(req, timeout=15) as response:
         return response.status, json.load(response)
 
@@ -19,13 +19,13 @@ def main():
     code = "phase4-" + uuid.uuid4().hex[:12]
     catalog = "/application-service/api"
     release = "/release-service/api"
-    _, app = request(catalog + "/applications", {"code": code, "name": "Phase 4 demo"})
-    _, env = request(catalog + f"/applications/{app['id']}/environments", {"code": "PROD", "name": "Production"})
+    _, app = request(catalog + "/applications", {"code": code, "name": "Phase 4 demo"}, "ADMIN")
+    _, env = request(catalog + f"/applications/{app['id']}/environments", {"code": "PROD", "name": "Production"}, "ADMIN")
     rules = [{"metric": "CODE_COVERAGE", "operator": "GTE", "thresholdValue": 85},
              {"metric": "BUILD_SUCCESS", "operator": "EQ", "thresholdValue": 1}]
     _, policy = request(catalog + f"/environments/{env['id']}/policies",
-                        {"manualApprovalRequired": True, "rules": rules})
-    request(catalog + f"/policies/{policy['id']}/activate", {})
+                        {"manualApprovalRequired": True, "rules": rules}, "ADMIN")
+    request(catalog + f"/policies/{policy['id']}/activate", {}, "ADMIN")
     sha = "0123456789abcdef0123456789abcdef01234567"
     _, rel = request(release + "/releases", {"applicationId": app["id"], "versionLabel": code, "commitSha": sha})
     for coverage, verdict, state in [(90, "PASS", "AWAITING_APPROVAL"), (80, "FAIL", "BLOCKED"),

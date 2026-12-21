@@ -14,6 +14,16 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 @SpringBootTest(webEnvironment=SpringBootTest.WebEnvironment.NONE)
 class ReleaseTest {
+    @org.junit.jupiter.api.BeforeEach void authenticate() {
+        var jwt=org.springframework.security.oauth2.jwt.Jwt.withTokenValue("test")
+            .header("alg","RS256").subject("test-subject").build();
+        org.springframework.security.core.context.SecurityContextHolder.getContext().setAuthentication(
+            new org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken(jwt,java.util.List.of()));
+    }
+    @org.junit.jupiter.api.AfterEach void clearIdentity() {
+        org.springframework.security.core.context.SecurityContextHolder.clearContext();
+    }
+
     @Autowired ReleaseService service;
     @MockitoBean ApplicationClient client;
     String sha="0123456789abcdef0123456789abcdef01234567";

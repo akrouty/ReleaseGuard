@@ -11,6 +11,16 @@ import java.util.*;
 import static org.junit.jupiter.api.Assertions.*;
 @SpringBootTest(webEnvironment=SpringBootTest.WebEnvironment.NONE)
 class CatalogTest {
+    @org.junit.jupiter.api.BeforeEach void authenticate() {
+        var jwt=org.springframework.security.oauth2.jwt.Jwt.withTokenValue("test")
+            .header("alg","RS256").subject("test-subject").build();
+        org.springframework.security.core.context.SecurityContextHolder.getContext().setAuthentication(
+            new org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken(jwt,java.util.List.of()));
+    }
+    @org.junit.jupiter.api.AfterEach void clearIdentity() {
+        org.springframework.security.core.context.SecurityContextHolder.clearContext();
+    }
+
     @Autowired CatalogService catalog;
     private PolicyInput policy(int threshold) {
         return new PolicyInput(true,24,List.of(new RuleInput(Metric.CODE_COVERAGE,RuleOperator.GTE,BigDecimal.valueOf(threshold))));
