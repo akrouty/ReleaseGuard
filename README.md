@@ -47,3 +47,11 @@ Les tests de persistance utilisent H2 en mode MySQL. Ils exécutent Flyway et la
 Les ports peuvent être ajustés au démarrage avec `--server.port=PORT`. Adapter aussi les URL de Config et Eureka via `CONFIG_URL` et `EUREKA_URL` si leurs ports changent. Les clients Eureka peuvent attendre le rafraîchissement du registre après un démarrage.
 
 Les phases suivantes restent à réaliser. Les API sont réservées à un environnement local isolé tant que la sécurité n'est pas intégrée.
+
+## Validation MySQL des phases 0 à 3
+
+Une validation locale a utilisé MySQL 8.0.46 et les paramètres de `.env` chargés dans l'environnement. Les cinq services ont démarré sur des ports temporaires. Aucun secret n'est inclus dans ce document.
+
+Flyway a appliqué V1 dans les deux bases. Le catalogue contient 7 tables et les releases 5, historiques Flyway inclus. Le scénario Gateway a créé une application, un environnement, une politique, une release et un bundle. La modification d'une politique active a retourné 409. La soumission via OpenFeign a retourné 202 avec l'état PENDING. Après redémarrage des services métier, les données et la politique active ont été retrouvées. Les données de démonstration ont été conservées.
+
+Spring Cloud refuse de charger une configuration distante dont le nom commence par `application-`. Le service catalogue conserve son nom Eureka `application-service` et utilise `catalog-service` comme nom de configuration distante.
