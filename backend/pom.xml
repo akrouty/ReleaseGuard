@@ -6,7 +6,9 @@
   <dependencyManagement><dependencies><dependency><groupId>org.springframework.cloud</groupId><artifactId>spring-cloud-dependencies</artifactId><version>${spring-cloud.version}</version><type>pom</type><scope>import</scope></dependency></dependencies></dependencyManagement>
   <modules>
     <module>application-service</module>
+    <module>event-contracts</module>
     <module>release-service</module>
+    <module>evaluation-service</module>
     <module>config-service</module>
     <module>discovery-service</module>
     <module>gateway-service</module>

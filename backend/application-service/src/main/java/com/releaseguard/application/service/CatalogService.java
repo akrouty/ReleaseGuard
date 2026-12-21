@@ -76,7 +76,7 @@ public class CatalogService {
                 (r.metric()==Metric.CODE_COVERAGE || r.metric()==Metric.TEST_PASS_RATE?RuleOperator.GTE:RuleOperator.LTE);
             BigDecimal v=r.thresholdValue();
             if(!seen.add(r.metric()) || r.operator()!=expected || v.signum()<0 || v.scale()>4 ||
-                (bool && !(v.compareTo(BigDecimal.ZERO)==0 || v.compareTo(BigDecimal.ONE)==0)) ||
+                (bool && v.compareTo(BigDecimal.ONE)!=0) ||
                 ((r.metric()==Metric.CODE_COVERAGE || r.metric()==Metric.TEST_PASS_RATE) && v.compareTo(BigDecimal.valueOf(100))>0) ||
                 ((r.metric()==Metric.CRITICAL_VULNERABILITIES || r.metric()==Metric.HIGH_VULNERABILITIES) && v.stripTrailingZeros().scale()>0))
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Invalid or duplicate rule");

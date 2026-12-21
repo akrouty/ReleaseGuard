@@ -13,6 +13,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.data.domain.*;
 import feign.FeignException;
+import com.releaseguard.events.Events;
+import com.releaseguard.release.entity.OutboxMessage;
+import com.releaseguard.release.repository.OutboxRepository;
 import java.time.Instant;
 import java.util.*;
 import java.math.BigDecimal;
@@ -24,10 +27,11 @@ public class ReleaseService {
     private final ReleaseSubmissionRepository submissions;
     private final ApplicationClient applications;
     private final ObjectMapper json;
+    private final OutboxRepository outbox;
     public ReleaseService(ReleaseRepository releases,EvidenceBundleRepository bundles,
-        ReleaseSubmissionRepository submissions,ApplicationClient applications,ObjectMapper json) {
+        ReleaseSubmissionRepository submissions,ApplicationClient applications,ObjectMapper json,OutboxRepository outbox) {
         this.releases=releases; this.bundles=bundles; this.submissions=submissions;
-        this.applications=applications; this.json=json;
+        this.applications=applications; this.json=json; this.outbox=outbox;
     }
     private ResponseStatusException missing() { return new ResponseStatusException(HttpStatus.NOT_FOUND,"Resource not found"); }
     private ResponseStatusException invalid(String why) { return new ResponseStatusException(HttpStatus.BAD_REQUEST,why); }
@@ -59,6 +63,14 @@ public class ReleaseService {
     }
     private void validate(ReportInput r) {
         Map<String,Object> d=r.data();
+        Set<String> allowed=switch(r.reportType()) {
+            case BUILD -> Set.of("success");
+            case DEPENDENCY_SCAN -> Set.of("completed");
+            case CODE_QUALITY -> Set.of("coveragePercent");
+            case SECURITY_SCAN -> Set.of("criticalCount","highCount");
+            case UNIT_TESTS -> Set.of("total","passed");
+        };
+        if(!d.keySet().equals(allowed)) throw invalid("Unexpected or missing report fields");
         switch(r.reportType()) {
             case BUILD -> { if(!(d.get("success") instanceof Boolean)) throw invalid("Boolean success required"); }
             case DEPENDENCY_SCAN -> { if(!(d.get("completed") instanceof Boolean)) throw invalid("Boolean completed required"); }
@@ -115,11 +127,26 @@ public class ReleaseService {
         ReleaseSubmission s=new ReleaseSubmission(); s.setRelease(r); s.setBundle(b); s.setEnvironmentId(in.environmentId());
         s.setPolicyId(resolved.policy().id()); s.setPolicySnapshot(encode(resolved.policy()));
         s.setRequestedBy("UNAUTHENTICATED"); s.setRequestedAt(Instant.now()); s.setWorkflowStatus(WorkflowStatus.PENDING);
-        return view(submissions.save(s));
+        s.setManualApprovalRequired(resolved.policy().manualApprovalRequired());
+        String eventId=UUID.randomUUID().toString();
+        s.setRequestEventId(eventId);
+        s=submissions.save(s);
+        var policy=resolved.policy();
+        var snapshot=new Events.Policy(policy.id(),policy.environmentId(),policy.version(),policy.status(),
+            policy.manualApprovalRequired(),policy.maxReportAgeHours(),policy.rules().stream()
+                .map(rule -> new Events.Rule(rule.metric(),rule.operator(),rule.thresholdValue())).toList());
+        // Only normalized fields enter the event. The outbox and submission commit together.
+        var evidence=new Events.Evidence(b.getId(),b.getPipelineRunId(),b.getCommitSha(),
+            b.getReports().stream().map(report -> new Events.Report(report.getReportType().name(),
+                report.getPipelineRunId(),report.getCommitSha(),report.getProducedAt(),decode(report.getDataJson()))).toList());
+        var event=new Events.Request(eventId,1,Instant.now(),eventId,"EvaluationRequested",s.getId(),r.getId(),
+            r.getApplicationId(),in.environmentId(),r.getCommitSha(),s.getRequestedAt(),snapshot,evidence);
+        outbox.save(new OutboxMessage(eventId,Events.REQUESTED,encode(event)));
+        return view(s);
     }
     private SubmissionView view(ReleaseSubmission s) {
         return new SubmissionView(s.getId(),s.getRelease().getId(),s.getBundle().getId(),s.getEnvironmentId(),
-            s.getPolicyId(),s.getRequestedBy(),s.getRequestedAt(),s.getWorkflowStatus());
+            s.getPolicyId(),s.getRequestedBy(),s.getRequestedAt(),s.getWorkflowStatus(),s.getEvaluationId(),s.getVerdict());
     }
     @Transactional(readOnly=true)
     public SubmissionView submission(Long id) { return view(submissions.findById(id).orElseThrow(this::missing)); }

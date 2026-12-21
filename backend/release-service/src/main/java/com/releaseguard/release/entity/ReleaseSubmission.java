@@ -27,6 +27,18 @@ public class ReleaseSubmission {
     private Instant requestedAt;
     @Enumerated(EnumType.STRING) @Column(nullable=false)
     private WorkflowStatus workflowStatus;
+    @Column(name="evaluation_id") private Long evaluationId;
+    @Enumerated(EnumType.STRING) private com.releaseguard.events.Events.Verdict verdict;
+    @Column(name="request_event_id",length=36) private String requestEventId;
+    @Column(nullable=false) private boolean manualApprovalRequired;
+    public Long getEvaluationId() { return evaluationId; }
+    public void setEvaluationId(Long v) { evaluationId=v; }
+    public com.releaseguard.events.Events.Verdict getVerdict() { return verdict; }
+    public void setVerdict(com.releaseguard.events.Events.Verdict v) { verdict=v; }
+    public String getRequestEventId() { return requestEventId; }
+    public void setRequestEventId(String v) { requestEventId=v; }
+    public boolean isManualApprovalRequired() { return manualApprovalRequired; }
+    public void setManualApprovalRequired(boolean v) { manualApprovalRequired=v; }
     public Long getId() { return id; }
     public Release getRelease() { return release; }
     public void setRelease(Release value) { this.release = value; }
