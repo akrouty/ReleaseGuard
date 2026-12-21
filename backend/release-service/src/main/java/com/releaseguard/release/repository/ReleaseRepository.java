@@ -1,0 +1,10 @@
+package com.releaseguard.release.repository;
+
+import org.springframework.data.jpa.repository.*;
+import jakarta.persistence.LockModeType;
+import org.springframework.data.repository.query.Param;
+import com.releaseguard.release.entity.*;
+import java.util.*;
+public interface ReleaseRepository extends JpaRepository<Release, Long> {
+
+}

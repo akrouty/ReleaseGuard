@@ -1,0 +1,30 @@
+# Maven and generated output
+**/target/
+**/build/
+**/out/
+*.class
+*.jar
+*.war
+*.log
+**/coverage/
+
+# Editors
+.idea/
+.vscode/
+*.iml
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+credentials*.json
+secrets*.json
+application-local.properties
+application-local.yml
+application-local.yaml
