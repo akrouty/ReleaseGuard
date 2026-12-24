@@ -102,3 +102,46 @@ Une validation ultérieure a utilisé l’installation Windows Keycloak 26.4.7. 
 Les réponses 401 et 403, les trois rôles, les accès directs, la reprise Outbox réservée à ADMIN, la propagation JWT par OpenFeign, l’interdiction d’auto-approbation, l’approbation, le refus et le blocage ont été vérifiés. Deux lignes d’approbation ont été persistées. Flyway release V1 à V3 a réussi et les deux outbox ont chacune envoyé trois événements. Les bases et le vhost temporaires ont été supprimés après le test.
 
 Le script historique de phase 4 requiert désormais `ADMIN_ACCESS_TOKEN` et `DEVELOPER_ACCESS_TOKEN` dans l’environnement.
+
+## Phase 6 — Simulations What-if
+
+Le service d’évaluation rejoue les preuves des demandes historiques avec le moteur déterministe. Les deux politiques sont chargées par OpenFeign avec le JWT de l’utilisateur. Elles doivent appartenir à l’environnement de l’application choisie. Les versions ACTIVE, DRAFT et ARCHIVED sont admises en simulation. Les évaluations réelles exigent toujours une version ACTIVE.
+
+REVIEWER et ADMIN peuvent créer une simulation, via le Gateway ou directement sur le service. Les trois rôles peuvent consulter les résultats. La simulation conserve les snapshots des politiques, les résultats et recommandations par demande, les compteurs de verdicts, les transitions et les règles bloquantes. Elle utilise la date de demande historique pour la fraîcheur des preuves. Elle ne modifie aucune décision, approbation, politique ou autorisation et ne publie aucun événement.
+
+### API
+
+Via le Gateway, envoyer un JWT approprié à `/evaluation-service/api/simulations`. Le POST retourne 201 après traitement. Exemple de corps, avec des identifiants existants à adapter.
+
+~~~json
+{
+  "applicationId": 1,
+  "environmentId": 1,
+  "baselinePolicyVersionId": 1,
+  "candidatePolicyVersionId": 2,
+  "periodFrom": "2026-01-01T00:00:00Z",
+  "periodTo": "2026-02-01T00:00:00Z",
+  "limit": 500
+}
+~~~
+
+La période inclut `periodFrom` et exclut `periodTo`. Les évaluations sont sélectionnées par date de demande décroissante, puis identifiant décroissant. La limite vaut 500 par défaut et doit être comprise entre 1 et 500. `matchingCount` indique le total sur la période, `sampleSize` le nombre rejoué et `truncated` indique une sélection partielle. Les compteurs portent sur les demandes, y compris plusieurs demandes d’une même release. Les compteurs de releases distinctes et impactées sont fournis séparément. Un échantillon vide produit des compteurs nuls.
+
+- GET `/evaluation-service/api/simulations?page=0&size=20` liste les simulations.
+- GET `/evaluation-service/api/simulations/{id}` restitue les snapshots et statistiques.
+- GET `/evaluation-service/api/simulations/{id}/items?page=0&size=20` restitue les résultats détaillés, verdicts historiques et simulés et recommandations.
+
+La taille des pages de consultation est plafonnée à 100. Flyway V4 crée les tables `simulation_runs` et `simulation_items` ainsi que l’index de sélection historique dans la base d’évaluation.
+
+Le script `backend/scripts/verify-phase6.py` exerce le parcours sur les services démarrés avec Keycloak, MySQL et RabbitMQ. Il crée et supprime des utilisateurs Keycloak temporaires et conserve les données métier de démonstration préfixées `rg6-`. Configurer `KC_ADMIN_USERNAME`, `KC_ADMIN_PASSWORD` et, si nécessaire, `KC_URL`, `GATEWAY_URL`, `APPLICATION_URL`, `RELEASE_URL`, `EVALUATION_URL` dans l’environnement.
+
+~~~powershell
+python backend/scripts/verify-phase6.py
+~~~
+### Validation de la phase 6
+
+`mvn -f backend/pom.xml clean verify` a réussi avec 17 tests, sans échec ni erreur. Les tests de persistance Maven existants utilisent H2. La validation d’intégration séparée a utilisé Keycloak Windows 26.4.7, MySQL 8.0.46 et RabbitMQ 3.12.1 réels, avec le realm du dépôt importé et un relais TCP local vers RabbitMQ sous WSL.
+
+Flyway a appliqué V1 à V4 dans la base d’évaluation MySQL. Le scénario a comparé quatre demandes d’une même release avec les seuils 80 et 90. Il a obtenu 3 PASS / 1 FAIL puis 1 PASS / 3 FAIL, avec deux transitions PASS vers non-PASS. Les recommandations, la pagination, la limite de deux demandes et la période vide ont été vérifiées. Les réponses 401, 403 et 400 ainsi que le contrôle du périmètre ont été vérifiés.
+
+Les quatre évaluations et leurs soumissions, dont une autorisée, sont restées inchangées. La politique active et le snapshot de simulation après modification du brouillon ont été vérifiés. MySQL contenait trois simulations, six résultats détaillés et quatre évaluations historiques. Les outbox release et evaluation contenaient chacune quatre messages, sans message supplémentaire pour les simulations. Les bases, le vhost et les utilisateurs de test temporaires ont été supprimés après l’essai.

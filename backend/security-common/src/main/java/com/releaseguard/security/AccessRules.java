@@ -23,6 +23,7 @@ public final class AccessRules {
             a.getAuthority().startsWith("ROLE_") && roles.contains(a.getAuthority().substring(5)));
     }
     private static Set<String> required(String method, String path) {
+        if (path.equals("/api/simulations") && method.equals("POST")) return Set.of("REVIEWER", "ADMIN");
         if (path.matches("/api/outbox/[^/]+/retry")) return method.equals("POST") ? ADMIN : NONE;
         if (path.matches("/api/submissions/[^/]+/approval")) return method.equals("POST") ? REVIEWER : NONE;
         if (method.equals("GET") && path.startsWith("/api/") && !path.startsWith("/api/outbox")) return ALL;

@@ -15,13 +15,16 @@ public class DecisionEngine {
     private static final Set<String> BOOL=Set.of("BUILD_SUCCESS","DEPENDENCY_SCAN_PRESENT");
     private static final Set<String> PERCENT=Set.of("TEST_PASS_RATE","CODE_COVERAGE");
     private static final BigDecimal HUNDRED=BigDecimal.valueOf(100);
-    public Decision evaluate(Request request) {
+    public Decision evaluate(Request request) { return evaluate(request,false); }
+    // Only the simulation entry point accepts unpublished or archived policy snapshots.
+    public Decision evaluateForSimulation(Request request) { return evaluate(request,true); }
+    private Decision evaluate(Request request,boolean simulation) {
         if(request==null || request.policy()==null || request.policy().rules()==null ||
             request.policy().rules().isEmpty() || request.evidence()==null || request.requestedAt()==null)
             return new Decision(Verdict.INVALID_EVIDENCE,List.of());
         Policy policy=request.policy();
         boolean global=policy.id()==null || !Objects.equals(policy.environmentId(),request.environmentId()) ||
-            !"ACTIVE".equals(policy.status()) || (policy.maxReportAgeHours()!=null && policy.maxReportAgeHours()<=0) ||
+            !( "ACTIVE".equals(policy.status()) || (simulation && ("DRAFT".equals(policy.status()) || "ARCHIVED".equals(policy.status()))) ) || (policy.maxReportAgeHours()!=null && policy.maxReportAgeHours()<=0) ||
             request.evidence().bundleId()==null || request.evidence().pipelineRunId()==null ||
             request.evidence().pipelineRunId().isBlank() || request.commitSha()==null ||
             !request.commitSha().matches("[0-9a-fA-F]{40}") ||

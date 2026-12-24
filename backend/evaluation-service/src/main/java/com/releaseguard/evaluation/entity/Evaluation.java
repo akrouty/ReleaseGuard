@@ -41,5 +41,7 @@ public class Evaluation {
     public Instant getRequestedAt() { return requestedAt; }
     public Instant getEvaluatedAt() { return evaluatedAt; }
     public Verdict getVerdict() { return verdict; }
+    public String getEvidenceSnapshot() { return evidenceSnapshot; }
+    public String getPolicySnapshot() { return policySnapshot; }
     public List<RuleResult> getResults() { return results; }
 }

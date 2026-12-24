@@ -48,3 +48,5 @@ Les références restent à la racine. Le réacteur Maven et les services se tro
 Le réacteur `backend/pom.xml` contient les six services et le module `event-contracts` pour les enveloppes RabbitMQ. Les migrations appartiennent à chaque service métier et chaque service dispose de sa propre base MySQL. Le script `backend/scripts/verify-phase4.py` exerce les parcours asynchrones via Gateway sur une installation locale démarrée. Il conserve les données de démonstration.
 
 La phase 5 ajoute le module `security-common` pour les règles d’accès et les rôles JWT. Les trois services métier contrôlent leurs accès directs. Les utilisateurs de test Keycloak restent temporaires.
+
+La phase 6 ajoute les simulations et recommandations au service d’évaluation. Les simulations rejouent les snapshots historiques sans modifier les décisions ni publier d’événement. Les migrations de phase 6 sont propres à la base d’évaluation.
