@@ -1,11 +1,13 @@
 # ReleaseGuard
 
+Le socle de la console Angular est décrit dans [frontend/README.md](frontend/README.md). Les quatre phases prévues figurent dans [FRONTEND_SPECIFICATION.md](FRONTEND_SPECIFICATION.md).
+
 Backend de gouvernance des releases. Les phases 0 Ã  4 couvrent le catalogue, les politiques, les preuves, les services techniques et lâ€™Ã©valuation asynchrone.
 
 ## Structure
 
 - `backend/` contient le rÃ©acteur Maven, les six services Spring Boot et les contrats dâ€™Ã©vÃ©nements partagÃ©s.
-- `frontend/` et `rapport/` restent rÃ©servÃ©s aux Ã©tapes ultÃ©rieures.
+- `frontend/` contient le socle Angular de la phase frontend 1. `rapport/` reste réservé.
 - Les documents de rÃ©fÃ©rence restent Ã  la racine.
 
 ## PrÃ©requis et configuration

@@ -17,6 +17,29 @@
   },
   "clients": [
     {
+      "clientId": "releaseguard-web",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "implicitFlowEnabled": false,
+      "redirectUris": ["http://localhost:4200/*"],
+      "webOrigins": ["http://localhost:4200"],
+      "attributes": { "pkce.code.challenge.method": "S256" },
+      "protocolMappers": [{
+        "name": "releaseguard-audience",
+        "protocol": "openid-connect",
+        "protocolMapper": "oidc-audience-mapper",
+        "consentRequired": false,
+        "config": {
+          "included.custom.audience": "releaseguard-api",
+          "access.token.claim": "true",
+          "id.token.claim": "false"
+        }
+      }]
+    },
+    {
       "clientId": "releaseguard-cli",
       "enabled": true,
       "protocol": "openid-connect",

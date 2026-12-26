@@ -1,0 +1,21 @@
+<div class="page-heading flex items-center justify-between">
+  <div><div class="eyebrow">ESPACE DE TRAVAIL</div><h1>Vue d’ensemble</h1><p>Consultez l’état du catalogue et de votre session.</p></div>
+</div>
+<div class="summary-grid">
+  <section class="summary-card"><span class="metric-icon blue"><i class="pi pi-box"></i></span><div><span class="card-label">Applications</span><strong>{{ total() === null ? '—' : total() }}</strong></div></section>
+  <section class="summary-card"><span class="metric-icon green"><i class="pi pi-server"></i></span><div><span class="card-label">Gateway</span><strong class="status-text">{{ loading() ? 'Connexion…' : error() ? 'Indisponible' : 'Connecté' }}</strong></div></section>
+  <section class="summary-card"><span class="metric-icon slate"><i class="pi pi-user"></i></span><div><span class="card-label">Rôles de session</span><strong class="status-text">{{ auth.roles().join(' · ') || 'Aucun rôle' }}</strong></div></section>
+</div>
+<section class="content-panel">
+  <div class="panel-heading"><div><h2>Applications du catalogue</h2><p>Aperçu des données reçues du Gateway.</p></div>
+    <p-button label="Actualiser" icon="pi pi-refresh" severity="secondary" [outlined]="true" [disabled]="loading()" (onClick)="load()" />
+  </div>
+  @if (loading()) { <div class="empty-state" role="status">Chargement du catalogue…</div> }
+  @else if (error()) { <div class="empty-state error-text" role="alert">Impossible de charger le catalogue. Vérifiez la connexion au Gateway.</div> }
+  @else if (!applications().length) { <div class="empty-state"><i class="pi pi-inbox"></i><strong>Aucune application</strong><span>Le catalogue ne contient pas encore d’application.</span></div> }
+  @else {
+    <div class="table-wrap"><table><thead><tr><th>Application</th><th>Code</th><th>État</th></tr></thead>
+      <tbody>@for (app of applications(); track app.id) { <tr><td class="app-name">{{ app.name }}</td><td>{{ app.code }}</td><td><span class="state-badge" [class.inactive]="!app.active">{{ app.active ? 'Active' : 'Inactive' }}</span></td></tr> }</tbody>
+    </table></div>
+  }
+</section>
