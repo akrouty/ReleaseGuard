@@ -1,0 +1,1941 @@
+{
+  "info": {
+    "name": "ReleaseGuard — démonstration V1",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Exécuter les dossiers dans l’ordre avec Collection Runner. Renseigner trois comptes Keycloak distincts dans l’environnement local. Crée des données métier de démonstration."
+  },
+  "item": [
+    {
+      "name": "01 Keycloak — comptes locaux",
+      "item": [
+        {
+          "name": "Connexion admin",
+          "request": {
+            "method": "POST",
+            "url": "{{kc_url}}/realms/{{realm}}/protocol/openid-connect/token",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "password",
+                  "type": "text"
+                },
+                {
+                  "key": "client_id",
+                  "value": "{{client_id}}",
+                  "type": "text"
+                },
+                {
+                  "key": "username",
+                  "value": "{{admin_username}}",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_password}}",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) pm.environment.set(\"admin_token\", pm.response.json().access_token);"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.set(\"run\", Date.now().toString());",
+                  "pm.environment.set(\"produced_at\", new Date(Date.now()-3600000).toISOString());",
+                  "pm.environment.set(\"period_from\", new Date(Date.now()-86400000).toISOString());",
+                  "pm.environment.set(\"period_to\", new Date(Date.now()+3600000).toISOString());"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Connexion developer",
+          "request": {
+            "method": "POST",
+            "url": "{{kc_url}}/realms/{{realm}}/protocol/openid-connect/token",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "password",
+                  "type": "text"
+                },
+                {
+                  "key": "client_id",
+                  "value": "{{client_id}}",
+                  "type": "text"
+                },
+                {
+                  "key": "username",
+                  "value": "{{developer_username}}",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "{{developer_password}}",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) pm.environment.set(\"developer_token\", pm.response.json().access_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Connexion reviewer",
+          "request": {
+            "method": "POST",
+            "url": "{{kc_url}}/realms/{{realm}}/protocol/openid-connect/token",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "password",
+                  "type": "text"
+                },
+                {
+                  "key": "client_id",
+                  "value": "{{client_id}}",
+                  "type": "text"
+                },
+                {
+                  "key": "username",
+                  "value": "{{reviewer_username}}",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "{{reviewer_password}}",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) pm.environment.set(\"reviewer_token\", pm.response.json().access_token);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 Catalogue et politiques",
+      "item": [
+        {
+          "name": "Créer un tag",
+          "request": {
+            "method": "POST",
+            "url": "{{gateway_url}}/application-service/api/tags",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"label\": \"demo-{{run}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.environment.set(\"tag_id\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Créer application",
+          "request": {
+            "method": "POST",
+            "url": "{{gateway_url}}/application-service/api/applications",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"inventory-{{run}}\",\n  \"name\": \"Inventory API\",\n  \"tags\": [\n    \"demo-{{run}}\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.environment.set(\"app_id\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Liste paginée applications",
+          "request": {
+            "method": "GET",
+            "url": "{{gateway_url}}/application-service/api/applications?page=0&size=5",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{developer_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Page de contenu\", () => pm.expect(pm.response.json().content).to.be.an(\"array\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Lire application",
+          "request": {
+            "method": "GET",
+            "url": "{{gateway_url}}/application-service/api/applications/{{app_id}}",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{reviewer_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Créer environnement DEV",
+          "request": {
+            "method": "POST",
+            "url": "{{gateway_url}}/application-service/api/applications/{{app_id}}/environments",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"DEV\",\n  \"name\": \"DEV\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.environment.set(\"dev_id\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Créer politique DEV",
+          "request": {
+            "method": "POST",
+            "url": "{{gateway_url}}/application-service/api/environments/{{dev_id}}/policies",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"manualApprovalRequired\": false,\n  \"rules\": [\n    {\n      \"metric\": \"CODE_COVERAGE\",\n      \"operator\": \"GTE\",\n      \"thresholdValue\": 60\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.environment.set(\"dev_policy_id\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Activer politique DEV",
+          "request": {
+            "method": "POST",
+            "url": "{{gateway_url}}/application-service/api/policies/{{dev_policy_id}}/activate",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Créer environnement STAGING",
+          "request": {
+            "method": "POST",
+            "url": "{{gateway_url}}/application-service/api/applications/{{app_id}}/environments",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"STAGING\",\n  \"name\": \"STAGING\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.environment.set(\"staging_id\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Créer politique STAGING",
+          "request": {
+            "method": "POST",
+            "url": "{{gateway_url}}/application-service/api/environments/{{staging_id}}/policies",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"manualApprovalRequired\": false,\n  \"rules\": [\n    {\n      \"metric\": \"CODE_COVERAGE\",\n      \"operator\": \"GTE\",\n      \"thresholdValue\": 70\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.environment.set(\"staging_policy_id\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Activer politique STAGING",
+          "request": {
+            "method": "POST",
+            "url": "{{gateway_url}}/application-service/api/policies/{{staging_policy_id}}/activate",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Créer environnement PROD",
+          "request": {
+            "method": "POST",
+            "url": "{{gateway_url}}/application-service/api/applications/{{app_id}}/environments",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"PROD\",\n  \"name\": \"PROD\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.environment.set(\"prod_id\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Créer politique PROD",
+          "request": {
+            "method": "POST",
+            "url": "{{gateway_url}}/application-service/api/environments/{{prod_id}}/policies",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"manualApprovalRequired\": true,\n  \"rules\": [\n    {\n      \"metric\": \"CODE_COVERAGE\",\n      \"operator\": \"GTE\",\n      \"thresholdValue\": 80\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.environment.set(\"prod_policy_id\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Activer politique PROD",
+          "request": {
+            "method": "POST",
+            "url": "{{gateway_url}}/application-service/api/policies/{{prod_policy_id}}/activate",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Créer candidate PROD",
+          "request": {
+            "method": "POST",
+            "url": "{{gateway_url}}/application-service/api/environments/{{prod_id}}/policies",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"manualApprovalRequired\": true,\n  \"rules\": [\n    {\n      \"metric\": \"CODE_COVERAGE\",\n      \"operator\": \"GTE\",\n      \"thresholdValue\": 90\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.environment.set(\"candidate_policy_id\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Politique active PROD",
+          "request": {
+            "method": "GET",
+            "url": "{{gateway_url}}/application-service/api/environments/{{prod_id}}/active-policy",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{developer_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 Releases et preuves",
+      "item": [
+        {
+          "name": "Créer release",
+          "request": {
+            "method": "POST",
+            "url": "{{gateway_url}}/release-service/api/releases",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{developer_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"applicationId\": {{app_id}},\n  \"versionLabel\": \"demo-{{run}}\",\n  \"commitSha\": \"0123456789abcdef0123456789abcdef01234567\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.environment.set(\"release_id\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Liste releases",
+          "request": {
+            "method": "GET",
+            "url": "{{gateway_url}}/release-service/api/releases?page=0&size=5",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{developer_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Importer preuve 78",
+          "request": {
+            "method": "POST",
+            "url": "{{gateway_url}}/release-service/api/releases/{{release_id}}/evidence-bundles",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{developer_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pipelineProvider\": \"DEMO\",\n  \"pipelineRunId\": \"demo-{{run}}-78\",\n  \"commitSha\": \"0123456789abcdef0123456789abcdef01234567\",\n  \"reports\": [\n    {\n      \"reportType\": \"CODE_QUALITY\",\n      \"pipelineRunId\": \"demo-{{run}}-78\",\n      \"commitSha\": \"0123456789abcdef0123456789abcdef01234567\",\n      \"producedAt\": \"{{produced_at}}\",\n      \"data\": {\n        \"coveragePercent\": 78\n      }\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.environment.set(\"bundle_78_id\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Soumettre 78",
+          "request": {
+            "method": "POST",
+            "url": "{{gateway_url}}/release-service/api/releases/{{release_id}}/submissions",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{developer_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"environmentId\": {{prod_id}},\n  \"evidenceBundleId\": {{bundle_78_id}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 202\", () => pm.response.to.have.status(202));",
+                  "if (pm.response.code === 202) pm.environment.set(\"submission_78_id\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Importer preuve 82",
+          "request": {
+            "method": "POST",
+            "url": "{{gateway_url}}/release-service/api/releases/{{release_id}}/evidence-bundles",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{developer_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pipelineProvider\": \"DEMO\",\n  \"pipelineRunId\": \"demo-{{run}}-82\",\n  \"commitSha\": \"0123456789abcdef0123456789abcdef01234567\",\n  \"reports\": [\n    {\n      \"reportType\": \"CODE_QUALITY\",\n      \"pipelineRunId\": \"demo-{{run}}-82\",\n      \"commitSha\": \"0123456789abcdef0123456789abcdef01234567\",\n      \"producedAt\": \"{{produced_at}}\",\n      \"data\": {\n        \"coveragePercent\": 82\n      }\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.environment.set(\"bundle_82_id\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Soumettre 82",
+          "request": {
+            "method": "POST",
+            "url": "{{gateway_url}}/release-service/api/releases/{{release_id}}/submissions",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{developer_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"environmentId\": {{prod_id}},\n  \"evidenceBundleId\": {{bundle_82_id}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 202\", () => pm.response.to.have.status(202));",
+                  "if (pm.response.code === 202) pm.environment.set(\"submission_82_id\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Importer preuve 87",
+          "request": {
+            "method": "POST",
+            "url": "{{gateway_url}}/release-service/api/releases/{{release_id}}/evidence-bundles",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{developer_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pipelineProvider\": \"DEMO\",\n  \"pipelineRunId\": \"demo-{{run}}-87\",\n  \"commitSha\": \"0123456789abcdef0123456789abcdef01234567\",\n  \"reports\": [\n    {\n      \"reportType\": \"CODE_QUALITY\",\n      \"pipelineRunId\": \"demo-{{run}}-87\",\n      \"commitSha\": \"0123456789abcdef0123456789abcdef01234567\",\n      \"producedAt\": \"{{produced_at}}\",\n      \"data\": {\n        \"coveragePercent\": 87\n      }\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.environment.set(\"bundle_87_id\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Soumettre 87",
+          "request": {
+            "method": "POST",
+            "url": "{{gateway_url}}/release-service/api/releases/{{release_id}}/submissions",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{developer_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"environmentId\": {{prod_id}},\n  \"evidenceBundleId\": {{bundle_87_id}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 202\", () => pm.response.to.have.status(202));",
+                  "if (pm.response.code === 202) pm.environment.set(\"submission_87_id\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Importer preuve 94",
+          "request": {
+            "method": "POST",
+            "url": "{{gateway_url}}/release-service/api/releases/{{release_id}}/evidence-bundles",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{developer_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pipelineProvider\": \"DEMO\",\n  \"pipelineRunId\": \"demo-{{run}}-94\",\n  \"commitSha\": \"0123456789abcdef0123456789abcdef01234567\",\n  \"reports\": [\n    {\n      \"reportType\": \"CODE_QUALITY\",\n      \"pipelineRunId\": \"demo-{{run}}-94\",\n      \"commitSha\": \"0123456789abcdef0123456789abcdef01234567\",\n      \"producedAt\": \"{{produced_at}}\",\n      \"data\": {\n        \"coveragePercent\": 94\n      }\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.environment.set(\"bundle_94_id\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Soumettre 94",
+          "request": {
+            "method": "POST",
+            "url": "{{gateway_url}}/release-service/api/releases/{{release_id}}/submissions",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{developer_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"environmentId\": {{prod_id}},\n  \"evidenceBundleId\": {{bundle_94_id}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 202\", () => pm.response.to.have.status(202));",
+                  "if (pm.response.code === 202) pm.environment.set(\"submission_94_id\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04 Décisions et approbations",
+      "item": [
+        {
+          "name": "Attendre décision 78",
+          "request": {
+            "method": "GET",
+            "url": "{{gateway_url}}/release-service/api/submissions/{{submission_78_id}}",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{reviewer_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const s = pm.response.json();",
+                  "if (s.workflowStatus === \"PENDING\") {",
+                  "  const n = +(pm.environment.get(\"poll_78\") || 0) + 1;",
+                  "  pm.environment.set(\"poll_78\", n);",
+                  "  if (n < 90) { setTimeout(() => {}, 2000); pm.execution.setNextRequest(\"Attendre décision 78\"); }",
+                  "  else { pm.test(\"Délai dépassé\", () => { throw Error(\"Évaluation en attente\"); }); pm.execution.setNextRequest(null); }",
+                  "} else {",
+                  "  pm.environment.unset(\"poll_78\");",
+                  "  pm.test(\"État final\", () => pm.expect(s.workflowStatus).to.eql(\"BLOCKED\"));",
+                  "  pm.environment.set(\"evaluation_78_id\", s.evaluationId);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Détail évaluation 78",
+          "request": {
+            "method": "GET",
+            "url": "{{gateway_url}}/evaluation-service/api/evaluations/{{evaluation_78_id}}",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{reviewer_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Résultats détaillés\", () => pm.expect(pm.response.json().results.length).to.be.above(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Attendre décision 82",
+          "request": {
+            "method": "GET",
+            "url": "{{gateway_url}}/release-service/api/submissions/{{submission_82_id}}",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{reviewer_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const s = pm.response.json();",
+                  "if (s.workflowStatus === \"PENDING\") {",
+                  "  const n = +(pm.environment.get(\"poll_82\") || 0) + 1;",
+                  "  pm.environment.set(\"poll_82\", n);",
+                  "  if (n < 90) { setTimeout(() => {}, 2000); pm.execution.setNextRequest(\"Attendre décision 82\"); }",
+                  "  else { pm.test(\"Délai dépassé\", () => { throw Error(\"Évaluation en attente\"); }); pm.execution.setNextRequest(null); }",
+                  "} else {",
+                  "  pm.environment.unset(\"poll_82\");",
+                  "  pm.test(\"État final\", () => pm.expect(s.workflowStatus).to.eql(\"AWAITING_APPROVAL\"));",
+                  "  pm.environment.set(\"evaluation_82_id\", s.evaluationId);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Détail évaluation 82",
+          "request": {
+            "method": "GET",
+            "url": "{{gateway_url}}/evaluation-service/api/evaluations/{{evaluation_82_id}}",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{reviewer_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Résultats détaillés\", () => pm.expect(pm.response.json().results.length).to.be.above(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Attendre décision 87",
+          "request": {
+            "method": "GET",
+            "url": "{{gateway_url}}/release-service/api/submissions/{{submission_87_id}}",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{reviewer_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const s = pm.response.json();",
+                  "if (s.workflowStatus === \"PENDING\") {",
+                  "  const n = +(pm.environment.get(\"poll_87\") || 0) + 1;",
+                  "  pm.environment.set(\"poll_87\", n);",
+                  "  if (n < 90) { setTimeout(() => {}, 2000); pm.execution.setNextRequest(\"Attendre décision 87\"); }",
+                  "  else { pm.test(\"Délai dépassé\", () => { throw Error(\"Évaluation en attente\"); }); pm.execution.setNextRequest(null); }",
+                  "} else {",
+                  "  pm.environment.unset(\"poll_87\");",
+                  "  pm.test(\"État final\", () => pm.expect(s.workflowStatus).to.eql(\"AWAITING_APPROVAL\"));",
+                  "  pm.environment.set(\"evaluation_87_id\", s.evaluationId);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Détail évaluation 87",
+          "request": {
+            "method": "GET",
+            "url": "{{gateway_url}}/evaluation-service/api/evaluations/{{evaluation_87_id}}",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{reviewer_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Résultats détaillés\", () => pm.expect(pm.response.json().results.length).to.be.above(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Attendre décision 94",
+          "request": {
+            "method": "GET",
+            "url": "{{gateway_url}}/release-service/api/submissions/{{submission_94_id}}",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{reviewer_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const s = pm.response.json();",
+                  "if (s.workflowStatus === \"PENDING\") {",
+                  "  const n = +(pm.environment.get(\"poll_94\") || 0) + 1;",
+                  "  pm.environment.set(\"poll_94\", n);",
+                  "  if (n < 90) { setTimeout(() => {}, 2000); pm.execution.setNextRequest(\"Attendre décision 94\"); }",
+                  "  else { pm.test(\"Délai dépassé\", () => { throw Error(\"Évaluation en attente\"); }); pm.execution.setNextRequest(null); }",
+                  "} else {",
+                  "  pm.environment.unset(\"poll_94\");",
+                  "  pm.test(\"État final\", () => pm.expect(s.workflowStatus).to.eql(\"AWAITING_APPROVAL\"));",
+                  "  pm.environment.set(\"evaluation_94_id\", s.evaluationId);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Détail évaluation 94",
+          "request": {
+            "method": "GET",
+            "url": "{{gateway_url}}/evaluation-service/api/evaluations/{{evaluation_94_id}}",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{reviewer_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Résultats détaillés\", () => pm.expect(pm.response.json().results.length).to.be.above(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Refuser approbation bloquée",
+          "request": {
+            "method": "POST",
+            "url": "{{gateway_url}}/release-service/api/submissions/{{submission_78_id}}/approval",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{reviewer_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"APPROVE\",\n  \"comment\": \"Blocked\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Approuver 94",
+          "request": {
+            "method": "POST",
+            "url": "{{gateway_url}}/release-service/api/submissions/{{submission_94_id}}/approval",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{reviewer_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"APPROVE\",\n  \"comment\": \"Validation de d\\u00e9monstration\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Refuser 87",
+          "request": {
+            "method": "POST",
+            "url": "{{gateway_url}}/release-service/api/submissions/{{submission_87_id}}/approval",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{reviewer_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"REJECT\",\n  \"comment\": \"Refus de d\\u00e9monstration\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05 Simulation",
+      "item": [
+        {
+          "name": "Comparer 80 et 90",
+          "request": {
+            "method": "POST",
+            "url": "{{gateway_url}}/evaluation-service/api/simulations",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{reviewer_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"applicationId\": {{app_id}},\n  \"environmentId\": {{prod_id}},\n  \"baselinePolicyVersionId\": {{prod_policy_id}},\n  \"candidatePolicyVersionId\": {{candidate_policy_id}},\n  \"periodFrom\": \"{{period_from}}\",\n  \"periodTo\": \"{{period_to}}\",\n  \"limit\": 500\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.environment.set(\"simulation_id\", pm.response.json().id);",
+                  "pm.test(\"Comparaison\", () => { const s=pm.response.json(); pm.expect(s.sampleSize).to.eql(4); pm.expect(s.passToNonPass).to.eql(2); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Résultats simulation",
+          "request": {
+            "method": "GET",
+            "url": "{{gateway_url}}/evaluation-service/api/simulations/{{simulation_id}}/items?page=0&size=2",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{reviewer_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Liste simulations",
+          "request": {
+            "method": "GET",
+            "url": "{{gateway_url}}/evaluation-service/api/simulations?page=0&size=5",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{reviewer_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "06 Sécurité",
+      "item": [
+        {
+          "name": "Sans JWT",
+          "request": {
+            "method": "GET",
+            "url": "{{gateway_url}}/application-service/api/applications",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "JWT invalide",
+          "request": {
+            "method": "GET",
+            "url": "{{gateway_url}}/application-service/api/applications",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{invalid_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Développeur ne crée pas application",
+          "request": {
+            "method": "POST",
+            "url": "{{gateway_url}}/application-service/api/applications",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{developer_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"denied\",\n  \"name\": \"Denied\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Accès direct interdit",
+          "request": {
+            "method": "POST",
+            "url": "{{application_url}}/api/applications",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{developer_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"denied\",\n  \"name\": \"Denied\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Simulation interdite au développeur",
+          "request": {
+            "method": "POST",
+            "url": "{{gateway_url}}/evaluation-service/api/simulations",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{developer_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reprise outbox interdite",
+          "request": {
+            "method": "POST",
+            "url": "{{gateway_url}}/release-service/api/outbox/missing/retry",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{reviewer_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reprise outbox réservée admin",
+          "request": {
+            "method": "POST",
+            "url": "{{gateway_url}}/release-service/api/outbox/missing/retry",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

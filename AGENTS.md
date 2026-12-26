@@ -50,3 +50,5 @@ Le réacteur `backend/pom.xml` contient les six services et le module `event-con
 La phase 5 ajoute le module `security-common` pour les règles d’accès et les rôles JWT. Les trois services métier contrôlent leurs accès directs. Les utilisateurs de test Keycloak restent temporaires.
 
 La phase 6 ajoute les simulations et recommandations au service d’évaluation. Les simulations rejouent les snapshots historiques sans modifier les décisions ni publier d’événement. Les migrations de phase 6 sont propres à la base d’évaluation.
+
+La phase 7 documente les diagrammes, la collection Postman, Swagger JWT et la mesure N+1. RabbitMQ peut être démarré nativement sous Windows avec backend/scripts/start-rabbitmq-windows.ps1. Ne pas versionner les identifiants locaux.

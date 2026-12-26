@@ -1,4 +1,5 @@
 package com.releaseguard.evaluation.controller;
+import org.springframework.security.access.prepost.PreAuthorize;
 import com.releaseguard.evaluation.service.*;
 import com.releaseguard.evaluation.service.SimulationDtos.*;
 import jakarta.validation.Valid;
@@ -15,6 +16,7 @@ public class SimulationController {
     private Pageable page(Pageable p,Sort sort) {
         return PageRequest.of(p.getPageNumber(),Math.min(p.getPageSize(),100),sort);
     }
+    @PreAuthorize("hasAnyRole('REVIEWER','ADMIN')")
     @PostMapping public ResponseEntity<Run> create(@Valid @RequestBody Input input) {
         return ResponseEntity.status(201).body(service.create(input));
     }

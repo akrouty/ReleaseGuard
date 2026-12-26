@@ -1,4 +1,5 @@
 package com.releaseguard.evaluation.controller;
+import org.springframework.security.access.prepost.PreAuthorize;
 import com.releaseguard.evaluation.service.*;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.data.domain.*;
@@ -12,5 +13,6 @@ public class EvaluationController {
     @GetMapping("/api/evaluations") public Page<EvaluationQueries.View> list(@PageableDefault(size=20) Pageable p) {
         return queries.list(PageRequest.of(p.getPageNumber(),Math.min(p.getPageSize(),100),Sort.by("id")));
     }
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/api/outbox/{id}/retry") public void retry(@PathVariable String id) { publisher.retry(id); }
 }

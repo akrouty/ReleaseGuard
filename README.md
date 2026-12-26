@@ -145,3 +145,30 @@ python backend/scripts/verify-phase6.py
 Flyway a appliqué V1 à V4 dans la base d’évaluation MySQL. Le scénario a comparé quatre demandes d’une même release avec les seuils 80 et 90. Il a obtenu 3 PASS / 1 FAIL puis 1 PASS / 3 FAIL, avec deux transitions PASS vers non-PASS. Les recommandations, la pagination, la limite de deux demandes et la période vide ont été vérifiées. Les réponses 401, 403 et 400 ainsi que le contrôle du périmètre ont été vérifiés.
 
 Les quatre évaluations et leurs soumissions, dont une autorisée, sont restées inchangées. La politique active et le snapshot de simulation après modification du brouillon ont été vérifiés. MySQL contenait trois simulations, six résultats détaillés et quatre évaluations historiques. Les outbox release et evaluation contenaient chacune quatre messages, sans message supplémentaire pour les simulations. Les bases, le vhost et les utilisateurs de test temporaires ont été supprimés après l’essai.
+## Phase 7 — Qualité et démonstration
+
+Les [diagrammes d’architecture](docs/architecture.md) décrivent les services, les relations locales et le parcours asynchrone. La [validation de la phase 7](docs/phase7-validation.md) rassemble les contrôles et leurs résultats.
+
+### RabbitMQ natif sous Windows
+
+L’installation locale utilise RabbitMQ 4.4.2 et Erlang/OTP 27.3.4.9 64 bits. Cette combinaison figure dans la [matrice officielle](https://www.rabbitmq.com/docs/which-erlang). Le [guide Windows](https://www.rabbitmq.com/docs/install-windows-manual) décrit le démarrage en application. Aucun WSL n’est nécessaire.
+
+Les archives officielles sont extraites sous `%LOCALAPPDATA%\Programs\ReleaseGuard-RabbitMQ`. Le nœud écoute uniquement sur `127.0.0.1:5672`. Ses données et sa configuration restent dans `node-data` sous ce dossier. Pour démarrer le nœud dans un terminal PowerShell dédié depuis la racine du dépôt
+
+~~~powershell
+.\backend\scripts\start-rabbitmq-windows.ps1
+~~~
+
+Les paramètres `RABBIT_HOST`, `RABBIT_PORT`, `RABBIT_USERNAME`, `RABBIT_PASSWORD` et `RABBIT_VHOST` sont chargés depuis l’environnement du processus. Pour la configuration locale, renseigner ces valeurs dans le fichier ignoré `.env` puis les charger dans les terminaux des services. Ne pas publier ce fichier. Le compte doit disposer des permissions sur le vhost choisi. Les anciennes indications WSL plus haut correspondent aux validations historiques.
+
+### Swagger et Postman
+
+Les interfaces Swagger locales sont disponibles sur `http://localhost:8081/swagger-ui/index.html`, `http://localhost:8082/swagger-ui/index.html` et `http://localhost:8083/swagger-ui/index.html`. Utiliser **Authorize** avec un access token Keycloak. Les API métier restent protégées.
+
+Importer dans Postman Desktop `postman/ReleaseGuard.postman_collection.json` et `postman/ReleaseGuard.local.postman_environment.json`. Sélectionner l’environnement local et renseigner les trois comptes Keycloak distincts ADMIN, DEVELOPER et REVIEWER. Exécuter les dossiers dans l’ordre avec Collection Runner. Les jetons sont obtenus par le client local `releaseguard-cli`. Le scénario crée des données de démonstration. Garder les mots de passe et jetons hors des exports partagés. Le flux de mot de passe est réservé à la démonstration locale.
+
+La liste paginée des applications charge les tags de la page en une requête ciblée. Le test `CatalogQualityTest` compare le chargement différé initial au chargement optimisé et vérifie aussi le rollback d’une modification de brouillon.
+
+~~~powershell
+mvn -f backend/pom.xml clean verify
+~~~

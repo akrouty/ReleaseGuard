@@ -38,7 +38,15 @@ public class CatalogService {
     @Transactional(readOnly=true)
     public ApplicationView get(Long id) { return mapper.view(app(id)); }
     @Transactional(readOnly=true)
-    public Page<ApplicationView> list(Pageable page) { return apps.findAll(page).map(mapper::view); }
+    public Page<ApplicationView> list(Pageable page) {
+        Page<Application> selected=apps.findAll(page);
+        if(selected.isEmpty()) return selected.map(mapper::view);
+        // Collection fetch joins with pagination can force in-memory pagination.
+        // Fetch only the selected IDs, then restore the original page order.
+        var ids=selected.getContent().stream().map(Application::getId).toList();
+        var loaded=apps.withTags(ids).stream().collect(java.util.stream.Collectors.toMap(Application::getId, a -> a));
+        return selected.map(a -> mapper.view(loaded.get(a.getId())));
+    }
     private Set<Tag> resolveTags(Set<String> labels) {
         Set<Tag> assigned=new HashSet<>();
         if(labels!=null) for(String label:labels) assigned.add(tags.findByLabel(label).orElseGet(() -> {
@@ -117,7 +125,7 @@ public class CatalogService {
     public PolicyView policy(Long id) { return mapper.view(policies.detail(id).orElseThrow(this::missing)); }
     @Transactional(readOnly=true)
     public List<PolicyView> policies(Long id) {
-        env(id); return policies.findByEnvironmentIdOrderByVersionDesc(id).stream().map(p -> policy(p.getId())).toList();
+        env(id); return policies.withRulesByEnvironment(id).stream().map(mapper::view).toList();
     }
     @Transactional(readOnly=true)
     public Resolution resolve(Long id) {

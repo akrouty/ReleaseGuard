@@ -19,4 +19,8 @@ public class ApiErrors {
     public ResponseEntity<ErrorBody> conflict(DataIntegrityViolationException e) {
         return ResponseEntity.status(409).body(new ErrorBody(409,"Duplicate or conflicting resource"));
     }
-}
+
+    @ExceptionHandler(org.springframework.http.converter.HttpMessageNotReadableException.class)
+    public ResponseEntity<ErrorBody> malformed() {
+        return ResponseEntity.badRequest().body(new ErrorBody(400, "Invalid JSON body"));
+    }}
