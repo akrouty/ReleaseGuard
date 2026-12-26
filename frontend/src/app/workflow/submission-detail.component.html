@@ -1,0 +1,28 @@
+<div class="breadcrumbs"><a routerLink="/releases">Releases</a><i class="pi pi-angle-right"></i><span>Demande</span></div>
+<rg-feedback [error]="error()" [notice]="notice()" />
+@if (submission(); as s) {
+  <div class="page-heading"><div><div class="eyebrow">SOUMISSION</div><h1>Demande #{{ s.id }}</h1>
+    <p>Créée le {{ s.requestedAt }}</p></div></div>
+  <section class="content-panel catalog-section"><div class="panel-body detail-grid">
+    <div><span class="card-label">État</span><span class="state-badge" [class.draft]="s.workflowStatus === 'PENDING' || s.workflowStatus === 'AWAITING_APPROVAL'" [class.inactive]="s.workflowStatus === 'BLOCKED' || s.workflowStatus === 'REJECTED' || s.workflowStatus === 'EVALUATION_ERROR'">{{ s.workflowStatus }}</span></div>
+    <div><span class="card-label">Verdict</span>{{ s.verdict || 'En attente' }}</div>
+    <div><span class="card-label">Release</span><a class="table-link" [routerLink]="['/releases', s.releaseId]">#{{ s.releaseId }}</a></div>
+    <div><span class="card-label">Environnement</span>{{ s.environmentId }}</div>
+    <div><span class="card-label">Bundle / politique</span>{{ s.bundleId }} / {{ s.policyId }}</div>
+    <div><span class="card-label">Demandeur</span><span class="wrap-code">{{ s.requestedBy }}</span></div>
+    @if (s.evaluationId) { <div><span class="card-label">Évaluation</span><a class="table-link" [routerLink]="['/evaluations', s.evaluationId]">Voir l’évaluation #{{ s.evaluationId }}</a></div> }
+  </div></section>
+  @if (s.workflowStatus === 'PENDING') { <p role="status">Évaluation en cours. L’état sera actualisé automatiquement.</p> }
+  <p-button label="Actualiser l’état" ariaLabel="Actualiser l’état" severity="secondary" [outlined]="true" [disabled]="busy()" (onClick)="load()" />
+  @if (canReview(s)) {
+    <form class="catalog-form" [formGroup]="form" (ngSubmit)="review('APPROVE')">
+      <h2>Décision de revue</h2>
+      <label>Commentaire <textarea formControlName="comment" maxlength="1000" rows="4" required></textarea></label>
+      @if (form.touched && form.invalid) { <small class="field-error">Un commentaire est requis.</small> }
+      <div class="inline-actions"><p-button type="submit" label="Approuver" ariaLabel="Approuver" [disabled]="busy()" />
+        <p-button type="button" label="Refuser" ariaLabel="Refuser" severity="danger" [outlined]="true" [disabled]="busy()" (onClick)="review('REJECT')" /></div>
+    </form>
+  } @else if (s.workflowStatus === 'AWAITING_APPROVAL' && auth.subject() === s.requestedBy) {
+    <p role="status">Le demandeur ne peut pas revoir sa propre demande.</p>
+  }
+}

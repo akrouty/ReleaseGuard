@@ -43,6 +43,8 @@ Ce projet est académique et doit rester compréhensible par l'étudiant à la s
 
 ## Organisation actuelle
 
+La phase frontend 3 ajoute les releases, l’import des preuves, le suivi des demandes et les décisions de revue. Les opérations passent par le Gateway et les contrôles du serveur restent obligatoires. F4 demeure réservée.
+
 La phase frontend 2 fournit le catalogue et les versions de politiques. Le script start-releaseguard.ps1 charge la configuration locale et réutilise les installations existantes. Les politiques ACTIVE et ARCHIVED restent en lecture seule dans l’interface.
 
 Le frontend Angular est autorisé par phases selon `FRONTEND_SPECIFICATION.md`. Conserver les contrôles d’accès côté serveur et ne développer les pages métier qu’après validation de leur phase.

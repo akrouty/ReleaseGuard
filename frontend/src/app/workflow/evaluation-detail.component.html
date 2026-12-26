@@ -1,0 +1,22 @@
+<div class="breadcrumbs"><a routerLink="/evaluations">Évaluations</a><i class="pi pi-angle-right"></i><span>Détail</span></div>
+<rg-feedback [error]="error()" />
+@if (evaluation(); as e) {
+  <div class="page-heading"><div><div class="eyebrow">ÉVALUATION</div><h1>Résultat #{{ e.id }}</h1><p>{{ e.evaluatedAt }}</p></div></div>
+  <section class="content-panel catalog-section"><div class="panel-body detail-grid">
+    <div><span class="card-label">Verdict</span><span class="state-badge" [class.inactive]="e.verdict !== 'PASS'">{{ e.verdict }}</span></div>
+    <div><span class="card-label">Demande</span><a class="table-link" [routerLink]="['/work/submissions', e.submissionId]">#{{ e.submissionId }}</a></div>
+    <div><span class="card-label">Release</span><a class="table-link" [routerLink]="['/releases', e.releaseId]">#{{ e.releaseId }}</a></div>
+    <div><span class="card-label">Environnement / politique</span>{{ e.environmentId }} / {{ e.policyVersionId }}</div>
+    <div><span class="card-label">Commit</span><code class="wrap-code">{{ e.commitSha }}</code></div>
+  </div></section>
+  <section class="content-panel catalog-section"><div class="panel-heading"><div><h2>Règles évaluées</h2><p>Résultats enregistrés par le moteur de décision.</p></div></div>
+    @for (r of e.results; track r.metric) {
+      <article class="policy-item"><div class="policy-heading"><h2>{{ metricLabel(r.metric) }}</h2>
+        <span class="state-badge" [class.inactive]="r.status !== 'PASS'">{{ r.status }}</span></div>
+        <p>Attendu {{ r.operator }} {{ r.expected }} · Observé {{ r.observed ?? '—' }}</p>
+        <p>{{ r.reason }}</p>
+        @if (r.recommendation) { <p><strong>Recommandation</strong> · {{ r.recommendation }}</p> }
+      </article>
+    } @empty { <div class="empty-state">Aucune règle détaillée.</div> }
+  </section>
+}

@@ -1,0 +1,41 @@
+<div class="page-heading">
+  <div><div class="eyebrow">ESPACE DE TRAVAIL</div><h1>{{ titles[mode] }}</h1>
+    <p>{{ mode === 'releases' ? 'Releases et preuves associées.' : mode === 'evaluations' ? 'Résultats et décisions enregistrés.' : mode === 'approvals' ? 'Demandes en attente de revue.' : 'Suivi des demandes d’évaluation.' }}</p></div>
+  @if (mode === 'releases' && auth.hasAnyRole(['DEVELOPER'])) {
+    <p-button label="Nouvelle release" ariaLabel="Nouvelle release" icon="pi pi-plus" (onClick)="creating.set(true)" />
+  }
+</div>
+<rg-feedback [error]="error()" [notice]="notice()" />
+@if (creating()) { <rg-release-form (created)="created($event)" (cancel)="creating.set(false)" /> }
+<section class="content-panel catalog-section">
+  <div class="panel-heading"><div><h2>Historique</h2>
+    @if (mode === 'approvals') { <p>Les demandes en attente sont affichées sur chaque page de l’historique.</p> }
+    @if (releaseFilter) { <p>Release #{{ releaseFilter }} · Filtrage sur chaque page de l’historique.</p> }</div>
+    <p-button label="Actualiser" ariaLabel="Actualiser" icon="pi pi-refresh" severity="secondary" [outlined]="true" [disabled]="busy()" (onClick)="load(page())" />
+  </div>
+  <div class="table-wrap">
+    @switch (mode) {
+      @case ('releases') {
+        <table><thead><tr><th>Release</th><th>Application</th><th>Commit</th><th>Créée le</th></tr></thead>
+          <tbody>@for (r of releases(); track r.id) {
+            <tr><td><a class="table-link" [routerLink]="['/releases', r.id]">{{ r.versionLabel }}</a></td><td>{{ r.applicationId }}</td><td><code>{{ r.commitSha.slice(0, 12) }}</code></td><td>{{ r.createdAt }}</td></tr>
+          } @empty { <tr><td colspan="4" class="muted">Aucune release.</td></tr> }</tbody></table>
+      }
+      @case ('evaluations') {
+        <table><thead><tr><th>Évaluation</th><th>Release</th><th>Environnement</th><th>Verdict</th></tr></thead>
+          <tbody>@for (e of evaluations(); track e.id) {
+            <tr><td><a class="table-link" [routerLink]="['/evaluations', e.id]">#{{ e.id }}</a></td><td>{{ e.releaseId }}</td><td>{{ e.environmentId }}</td><td><span class="state-badge" [class.inactive]="e.verdict !== 'PASS'">{{ e.verdict }}</span></td></tr>
+          } @empty { <tr><td colspan="4" class="muted">Aucune évaluation.</td></tr> }</tbody></table>
+      }
+      @default {
+        <table><thead><tr><th>Demande</th><th>Release</th><th>État</th><th>Verdict</th></tr></thead>
+          <tbody>@for (s of submissions(); track s.id) {
+            <tr><td><a class="table-link" [routerLink]="['/work/submissions', s.id]">#{{ s.id }}</a></td>
+              <td><a class="table-link" [routerLink]="['/releases', s.releaseId]">{{ s.releaseId }}</a></td>
+              <td><span class="state-badge" [class.draft]="s.workflowStatus === 'PENDING' || s.workflowStatus === 'AWAITING_APPROVAL'" [class.inactive]="s.workflowStatus === 'BLOCKED' || s.workflowStatus === 'REJECTED' || s.workflowStatus === 'EVALUATION_ERROR'">{{ s.workflowStatus }}</span></td><td>{{ s.verdict || '—' }}</td></tr>
+          } @empty { <tr><td colspan="4" class="muted">Aucune demande à afficher sur cette page.</td></tr> }</tbody></table>
+      }
+    }
+  </div>
+  <rg-pager [page]="page()" [pages]="pages()" [total]="total()" (change)="load($event)" />
+</section>

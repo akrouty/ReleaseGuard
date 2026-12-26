@@ -19,6 +19,8 @@ Chaque phase nécessite une validation avant de commencer la suivante. La phase 
 
 La phase 2 fournit les écrans du catalogue. Les applications sont paginées par le serveur. Les listes d’environnements et de versions, non paginées par les API, sont paginées dans le navigateur. ADMIN crée et modifie les applications et environnements, crée les tags et gère les brouillons. L’activation archive la version précédemment active. Les versions ACTIVE et ARCHIVED restent consultables en lecture seule. Les trois rôles disposent des lectures prévues par le backend.
 
+La phase 3 fournit les listes et détails des releases, des demandes et des évaluations. DEVELOPER crée une release, importe un bundle JSON normalisé et soumet un environnement et un bundle de cette release. Le service choisit la politique active. Le détail d’une demande en attente interroge son état toutes les quatre secondes et arrête le suivi à l’état terminal. REVIEWER peut approuver ou refuser une demande PASS en attente avec un commentaire, si son identité JWT diffère de celle du demandeur. Le serveur vérifie à nouveau ces conditions. Les résultats affichent les règles et recommandations enregistrées. Les simulations restent réservées à F4.
+
 ## Contrats et sécurité
 
 Les lectures utiles sont accessibles aux trois rôles. Les espaces Administration, Soumissions et Approbations apparaissent respectivement pour ADMIN, DEVELOPER et REVIEWER. Un utilisateur peut cumuler des rôles. Les guards améliorent la navigation, tandis que le serveur applique les droits effectifs.

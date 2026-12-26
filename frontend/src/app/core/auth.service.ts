@@ -10,9 +10,11 @@ export class AuthService {
   private readonly session = signal(false);
   private readonly roleState = signal<Role[]>([]);
   private readonly nameState = signal('');
+  private readonly subjectState = signal('');
   readonly authenticated = this.session.asReadonly();
   readonly roles = this.roleState.asReadonly();
   readonly displayName = this.nameState.asReadonly();
+  readonly subject = this.subjectState.asReadonly();
   readonly connectionError = signal(false);
   readonly initials = computed(() => this.displayName().slice(0, 2).toUpperCase());
 
@@ -36,12 +38,14 @@ export class AuthService {
     this.session.set(!!this.oidc.authenticated);
     this.roleState.set(allowedRoles.filter(role => roles.includes(role)));
     this.nameState.set(String(this.oidc.tokenParsed?.['preferred_username'] ?? this.oidc.tokenParsed?.['sub'] ?? 'Utilisateur'));
+    this.subjectState.set(String(this.oidc.tokenParsed?.['sub'] ?? ''));
   }
 
   private clear(): void {
     this.session.set(false);
     this.roleState.set([]);
     this.nameState.set('');
+    this.subjectState.set('');
   }
 
   endLocalSession(): void {

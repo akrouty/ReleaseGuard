@@ -1,0 +1,45 @@
+<div class="breadcrumbs"><a routerLink="/releases">Releases</a><i class="pi pi-angle-right"></i><span>Détail</span></div>
+<rg-feedback [error]="error()" [notice]="notice()" />
+@if (release(); as r) {
+  <div class="page-heading"><div><div class="eyebrow">RELEASE · {{ r.id }}</div><h1>{{ r.versionLabel }}</h1><p>Application {{ r.applicationId }} · {{ r.createdAt }}</p></div></div>
+  <section class="content-panel catalog-section"><div class="panel-body"><span class="card-label">Commit SHA</span><code class="wrap-code">{{ r.commitSha }}</code></div></section>
+  <p class="workflow-link"><a class="table-link" routerLink="/work/submissions" [queryParams]="{ releaseId: r.id }">Historique des demandes de cette release</a></p>
+  <section class="content-panel catalog-section">
+    <div class="panel-heading"><div><h2>Bundles de preuves</h2><p>Rapports normalisés associés à cette release.</p></div>
+      @if (auth.hasAnyRole(['DEVELOPER'])) { <p-button label="Importer des preuves" ariaLabel="Importer des preuves" icon="pi pi-upload" (onClick)="importing.set(true)" /> }
+    </div>
+    @if (importing()) {
+      <form class="catalog-form" [formGroup]="importForm" (ngSubmit)="importEvidence()">
+        <h2>Importer un bundle JSON</h2>
+        <label>Fichier JSON <input type="file" accept=".json,application/json" (change)="readFile($event)" /></label>
+        <label>Contenu JSON <textarea formControlName="json" rows="9" required></textarea></label>
+        <div class="inline-actions"><p-button type="submit" label="Importer" ariaLabel="Importer" [disabled]="busy()" />
+          <p-button type="button" label="Annuler" ariaLabel="Annuler" severity="secondary" [outlined]="true" (onClick)="importing.set(false)" /></div>
+      </form>
+    }
+    @for (bundle of bundles(); track bundle.id) {
+      <article class="policy-item"><h2>Bundle #{{ bundle.id }} · {{ bundle.pipelineRunId }}</h2>
+        <p>{{ bundle.pipelineProvider }} · {{ bundle.submittedAt }}</p>
+        @for (report of bundle.reports; track report.reportType) {
+          <details class="report-detail"><summary>{{ report.reportType }} · {{ report.producedAt }}</summary>
+            <pre>{{ report.data | json }}</pre><small class="muted wrap-code">{{ report.commitSha }}</small>
+          </details>
+        }
+      </article>
+    } @empty { <div class="empty-state">Aucun bundle importé.</div> }
+  </section>
+  @if (auth.hasAnyRole(['DEVELOPER'])) {
+    <form class="catalog-form" [formGroup]="submitForm" (ngSubmit)="submit()">
+      <h2>Soumettre une évaluation</h2>
+      <label>Environnement <select formControlName="environmentId" aria-label="Environnement"><option [ngValue]="0">Sélectionner</option>
+        @for (env of environments(); track env.id) { @if (env.active) { <option [ngValue]="env.id">{{ env.name }}</option> } }
+      </select></label>
+      <label>Bundle <select formControlName="bundleId" aria-label="Bundle"><option [ngValue]="0">Sélectionner</option>
+        @for (b of bundles(); track b.id) { <option [ngValue]="b.id">#{{ b.id }} · {{ b.pipelineRunId }}</option> }
+      </select></label>
+      @if (submitForm.touched && submitForm.invalid) { <small class="field-error">Sélectionnez un environnement et un bundle.</small> }
+      <p>La politique active sera résolue par le service lors de la soumission. Une combinaison release, bundle, environnement et politique ne peut être soumise qu’une fois.</p>
+      <p-button type="submit" label="Soumettre" ariaLabel="Soumettre" [disabled]="busy() || !bundles().length" />
+    </form>
+  }
+} @else if (busy()) { <p role="status">Chargement de la release…</p> }

@@ -2,6 +2,8 @@
 
 ## Démarrage local en une commande
 
+La console Angular couvre les phases frontend F1 à F3, dont le catalogue, les releases, les preuves et les décisions. Voir [le guide frontend](frontend/README.md) pour les parcours et les tests. Les simulations graphiques restent réservées à F4.
+
 Depuis la racine sous Windows
 
 ~~~powershell

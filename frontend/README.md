@@ -26,7 +26,13 @@ npm start
 
 Les trois rôles peuvent consulter les applications, environnements et versions de politiques. ADMIN peut créer et modifier les applications et environnements, créer des tags et gérer les brouillons. Une activation demande confirmation et archive la version précédemment active. Les versions ACTIVE et ARCHIVED ne sont jamais éditables. Les règles vérifient les métriques uniques, les seuils, les opérateurs et les valeurs booléennes. Les erreurs du Gateway sont affichées dans le formulaire ou la page.
 
-La pagination des applications utilise l’API. Les API d’environnements et de politiques renvoient des listes, paginées côté navigateur. Les routes de gestion des releases, évaluations et simulations restent réservées aux phases suivantes.
+La pagination des applications utilise l’API. Les API d’environnements et de politiques renvoient des listes, paginées côté navigateur. Les simulations restent réservées à F4.
+
+## Releases et décisions
+
+Avec DEVELOPER, ouvrir Releases, créer une release avec son SHA de 40 caractères, puis importer un fichier JSON ou coller son contenu. Le bundle contient `pipelineProvider`, `pipelineRunId`, `commitSha` et `reports`. Chaque rapport contient `reportType`, le même `pipelineRunId` et `commitSha`, `producedAt` au format ISO 8601 et `data`. Le SHA doit correspondre à la release. Les types et champs acceptés sont BUILD avec `success`, DEPENDENCY_SCAN avec `completed`, CODE_QUALITY avec `coveragePercent`, SECURITY_SCAN avec `criticalCount` et `highCount`, UNIT_TESTS avec `total` et `passed`.
+
+Sélectionner le bundle et l’environnement pour soumettre. La page de demande suit l’état et donne accès au résultat détaillé dès qu’il existe. REVIEWER utilise Approbations ou le lien d’une demande pour enregistrer une décision commentée. Une demande personnelle ou bloquée ne peut pas être approuvée. Les historiques sont paginés par le serveur. Les vues d’approbation et de release filtrent les éléments de chaque page reçue, puisque l’API ne propose pas ces filtres.
 
 Ouvrir `http://localhost:4200`. Le proxy Angular transmet `/gateway/` au Gateway local. Le navigateur se connecte directement à Keycloak par Authorization Code avec PKCE S256. Les jetons sont conservés en mémoire par l’adaptateur et renouvelés avant les appels. Un rechargement vérifie la session SSO. La déconnexion termine la session Keycloak.
 
@@ -49,6 +55,8 @@ npm run test:e2e
 
 Les tests unitaires couvrent les guards, la portée du Bearer et les réponses 401/403. Les tests de bout en bout utilisent Microsoft Edge installé et les services réels. Fournir dans l’environnement `RG_E2E_ADMIN_USERNAME`, `RG_E2E_ADMIN_PASSWORD` et les paires correspondantes pour `DEVELOPER` et `REVIEWER`. Les comptes doivent être distincts et porter les rôles indiqués. Sans ces variables les tests de bout en bout sont ignorés. Ne pas activer de traces contenant les identifiants.
 
+Le scénario de séparation des responsabilités utilise aussi `RG_E2E_DUAL_USERNAME` et `RG_E2E_DUAL_PASSWORD` pour un compte cumulant DEVELOPER et REVIEWER. Les tests F3 obtiennent des jetons de préparation via le client local `releaseguard-cli` et créent des données de démonstration par le Gateway. Utiliser des bases et un vhost de test isolés pour éviter de mélanger ces données à l’instance habituelle. Le client de la console conserve son flux PKCE.
+
 L’audit npm du 26 décembre 2026 ne signale aucune vulnérabilité dans les dépendances de production. L’audit complet signale 5 alertes hautes et 13 modérées dans les outils de développement et de compilation. La correction automatique proposée impose une version majeure différente. Le serveur de développement écoute uniquement sur `localhost` et ne doit pas être exposé au réseau. Réexaminer ces alertes lors des mises à jour Angular.
 
 Pour la production, configurer des origines HTTPS et des URI Keycloak propres au domaine, un proxy inverse de même origine et l’adresse Keycloak dans `src/app/core/auth.service.ts`. Le proxy Angular est réservé au développement.
@@ -62,3 +70,9 @@ Le build de production et les 4 tests unitaires ont réussi. Les essais Edge ave
 Le build Angular a réussi et les 6 tests unitaires ont réussi. Les 4 tests Edge ont réussi avec Keycloak, MySQL, RabbitMQ et le Gateway réels, sur des bases et un vhost de test isolés. Le parcours catalogue a vérifié la pagination, la création et la modification d’une application et d’un environnement, la création d’un tag et son conflit de doublon, la validation des seuils, la modification d’un brouillon et l’activation avec archivage. Les comptes DEVELOPER et REVIEWER ont vérifié la lecture sans commandes de modification. Les bases et le vhost de test ont été supprimés après l’essai.
 
 Le démarrage complet par `start-releaseguard.ps1` a réussi, ainsi qu’un second démarrage réutilisant les services. Le frontend et le document de découverte Keycloak ont répondu 200. Le Gateway a répondu 401 sans jeton, directement et via le proxy Angular. Le test du catalogue n’exerce pas les échanges de messages RabbitMQ.
+
+## Résultats de la phase 3
+
+Le build Angular et les 9 tests unitaires ont réussi. Les 6 tests Edge ont réussi avec Keycloak, MySQL, RabbitMQ et le Gateway réels sur des bases et un vhost isolés. Les parcours ont couvert la création d’une release, l’import JSON par saisie et fichier, le suivi asynchrone, les résultats PASS et FAIL, les recommandations, l’approbation et le refus commentés. Un compte cumulant DEVELOPER et REVIEWER a été empêché de revoir sa propre demande, dans l’interface et par le serveur. Un REVIEWER seul a reçu 403 à la création d’une release.
+
+Le serveur refuse une deuxième demande pour la même combinaison release, bundle, environnement et politique. Importer un nouveau bundle ou utiliser une autre combinaison pour une nouvelle demande. Les ressources temporaires d’intégration ont été supprimées après validation.
