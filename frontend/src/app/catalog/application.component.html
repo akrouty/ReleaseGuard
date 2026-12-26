@@ -1,0 +1,30 @@
+<div class="breadcrumbs"><a routerLink="/catalog">Catalogue</a><i class="pi pi-angle-right"></i><span>{{ app()?.name || 'Application' }}</span></div>
+<rg-feedback [error]="error()" [notice]="notice()" />
+@if (app(); as item) {
+  <div class="page-heading flex items-center justify-between"><div><div class="eyebrow">APPLICATION</div><h1>{{ item.name }}</h1><p>{{ item.code }}</p></div>
+    @if (auth.isAdmin()) { <p-button label="Modifier" ariaLabel="Modifier" icon="pi pi-pencil" [disabled]="busy()" (onClick)="editApp.set(true)" /> }
+  </div>
+  @if (editApp() && auth.isAdmin()) {
+    <rg-application-form [application]="item" [tags]="tags()" [busy]="busy()" (save)="saveApp($event)" (cancel)="editApp.set(false)" />
+  }
+  <section class="content-panel catalog-section"><div class="panel-body">
+    <div class="detail-grid"><div><span class="card-label">État</span><span class="state-badge" [class.inactive]="!item.active">{{ item.active ? 'Active' : 'Inactive' }}</span></div>
+      <div><span class="card-label">Description</span>{{ item.description || '—' }}</div>
+      <div><span class="card-label">Dépôt</span>{{ item.repositoryUrl || '—' }}</div>
+      <div><span class="card-label">Tags</span><div class="tag-options">@for (tag of item.tags; track tag) { <span class="tag-chip">{{ tag }}</span> } @empty { — }</div></div>
+    </div>
+  </div></section>
+  @if (editEnv(); as editing) {
+    <rg-environment-form [environment]="editing === 'new' ? null : editing" [busy]="busy()" (save)="saveEnv($event)" (cancel)="editEnv.set(null)" />
+  }
+  <section class="content-panel catalog-section"><div class="panel-heading"><div><h2>Environnements</h2><p>Versions de politiques par environnement.</p></div>
+    @if (auth.isAdmin()) { <p-button label="Nouvel environnement" ariaLabel="Nouvel environnement" icon="pi pi-plus" [disabled]="busy()" (onClick)="editEnv.set('new')" /> }
+  </div><div class="table-wrap"><table><thead><tr><th>Nom</th><th>Code</th><th>État</th><th>Actions</th></tr></thead>
+    <tbody>@for (env of visibleEnvironments(); track env.id) {
+      <tr><td><a class="table-link" [routerLink]="['/catalog', id(), 'environments', env.id]">{{ env.name }}</a></td><td>{{ env.code }}</td>
+        <td><span class="state-badge" [class.inactive]="!env.active">{{ env.active ? 'Actif' : 'Inactif' }}</span></td>
+        <td>@if (auth.isAdmin()) { <p-button label="Modifier" ariaLabel="Modifier" severity="secondary" [text]="true" (onClick)="editEnv.set(env)" /> }</td></tr>
+    } @empty { <tr><td colspan="4" class="muted">Aucun environnement.</td></tr> }</tbody>
+  </table></div><rg-pager [page]="page()" [pages]="Math.ceil(environments().length / size)" [total]="environments().length" (change)="page.set($event)" />
+  </section>
+} @else if (busy()) { <p role="status">Chargement de l’application…</p> }

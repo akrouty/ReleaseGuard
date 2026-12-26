@@ -83,6 +83,37 @@ tr:last-child td { border-bottom: 0; }
 .login-note { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; margin-top: 24px; }
 .notice { background: #fff0f0; border: 1px solid #f3cece; border-radius: 8px; padding: 10px; margin-bottom: 15px; font-size: 13px; }
 .primary-link { display: inline-block; background: var(--action); color: #fff; border-radius: 8px; padding: 10px 15px; font-size: 14px; font-weight: 600; }
+.catalog-section, .catalog-form { margin-bottom: 20px; }
+.catalog-form { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 22px; display: flex; flex-direction: column; gap: 15px; }
+.catalog-form label, .inline-form label { display: flex; flex-direction: column; gap: 5px; font-size: 14px; font-weight: 600; }
+.catalog-form input:not([type=checkbox]), .catalog-form textarea, .catalog-form select, .inline-form input, .readonly-field {
+  width: 100%; border: 1px solid #cbd3df; border-radius: 7px; background: #fff; color: var(--ink); padding: 9px 11px; font: inherit; font-weight: 400;
+}
+.catalog-form fieldset { border: 1px solid var(--border); border-radius: 8px; padding: 12px; min-width: 0; }
+.catalog-form legend { padding: 0 5px; font-weight: 600; font-size: 14px; }
+.catalog-form .check-label, .check-label { flex-direction: row; align-items: center; gap: 7px; font-weight: 500; }
+input[type=checkbox] { accent-color: var(--action); width: 16px; height: 16px; }
+.tag-options, .inline-actions, .inline-form, .policy-heading, .catalog-pager { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.tag-chip { background: #e8efff; color: #254eb6; border-radius: 16px; padding: 3px 10px; font-size: 12px; font-weight: 600; }
+.inline-form { align-items: end; margin-top: 18px; }
+.panel-body { padding: 20px 23px; }
+.catalog-pager { justify-content: space-between; padding: 12px 23px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--border); }
+.table-link, .breadcrumbs a { color: #2455cf; font-weight: 600; }
+.table-link:hover, .breadcrumbs a:hover { text-decoration: underline; }
+.breadcrumbs { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; color: var(--muted); font-size: 13px; margin-bottom: 18px; }
+.detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 18px; overflow-wrap: anywhere; }
+.muted { color: var(--muted); }
+.catalog-alert { padding: 11px 14px; border: 1px solid var(--border); background: white; border-radius: 8px; margin-bottom: 15px; font-size: 14px; }
+.success-text { color: #17663d; background: #edf8f0; }
+.field-error { color: #a13131; font-weight: 500; }
+.policy-item { padding: 20px 23px; border-bottom: 1px solid var(--border); }
+.policy-heading { justify-content: space-between; }
+.policy-heading > div:first-child { display: flex; align-items: center; gap: 10px; }
+.policy-item p { margin-bottom: 12px; }
+.policy-item table { margin-bottom: 10px; }
+.state-badge.draft { background: #fff1d8; color: #80520b; }
+.rule-row { display: grid; grid-template-columns: minmax(130px, 2fr) minmax(65px, .6fr) minmax(80px, .8fr) auto; align-items: end; gap: 10px; margin-bottom: 12px; }
+.readonly-field { background: #f3f5f8; }
 .mobile-menu, .menu-backdrop { display: none; }
 @media (max-width: 900px) {
   .sidebar { width: 215px; flex-basis: 215px; }
@@ -102,6 +133,8 @@ tr:last-child td { border-bottom: 0; }
   .account { gap: 3px; }
   .page-content { padding: 20px 14px; }
   .panel-heading { align-items: flex-start; flex-direction: column; }
+  .page-heading { align-items: flex-start; flex-direction: column; gap: 12px; }
+  .detail-grid, .rule-row { grid-template-columns: 1fr; }
   .login-brand { position: static; margin-bottom: 20px; }
   .login-layout { flex-direction: column; }
 }

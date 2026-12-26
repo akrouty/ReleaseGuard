@@ -1,0 +1,41 @@
+<div class="breadcrumbs"><a routerLink="/catalog">Catalogue</a><i class="pi pi-angle-right"></i>
+  <a [routerLink]="['/catalog', appId()]">{{ app()?.name || 'Application' }}</a><i class="pi pi-angle-right"></i><span>{{ env()?.name || 'Environnement' }}</span>
+</div>
+<rg-feedback [error]="error()" [notice]="notice()" />
+@if (env(); as environment) {
+  <div class="page-heading flex items-center justify-between"><div><div class="eyebrow">POLITIQUES · {{ environment.code }}</div>
+    <h1>{{ environment.name }}</h1><p>Versions de politiques de {{ app()?.name }}.</p></div>
+    @if (auth.isAdmin()) { <p-button label="Nouvelle version" ariaLabel="Nouvelle version" icon="pi pi-plus" [disabled]="busy()" (onClick)="editing.set('new')" /> }
+  </div>
+  @if (editing(); as current) {
+    <rg-policy-form [policy]="current === 'new' ? null : current" [busy]="busy()" (save)="save($event)" (cancel)="editing.set(null)" />
+  }
+  @if (activating(); as candidate) {
+    <section class="catalog-form" role="alert"><h2>Activer la version V{{ candidate.version }} ?</h2>
+      <p>La version active actuelle sera archivée et restera consultable.</p>
+      <div class="inline-actions"><p-button label="Confirmer l’activation" ariaLabel="Confirmer l’activation" [disabled]="busy()" (onClick)="activate()" />
+        <p-button label="Annuler" ariaLabel="Annuler" severity="secondary" [outlined]="true" (onClick)="activating.set(null)" /></div>
+    </section>
+  }
+  <section class="content-panel catalog-section"><div class="panel-heading"><div><h2>Versions de politiques</h2><p>Les versions actives et archivées sont immuables.</p></div>
+    <p-button label="Actualiser" ariaLabel="Actualiser" icon="pi pi-refresh" severity="secondary" [outlined]="true" [disabled]="busy()" (onClick)="load()" />
+  </div>
+    @for (policy of visiblePolicies(); track policy.id) {
+      <article class="policy-item">
+        <div class="policy-heading"><div><h2>Version V{{ policy.version }}</h2>
+          <span class="state-badge" [class.inactive]="policy.status === 'ARCHIVED'" [class.draft]="policy.status === 'DRAFT'">{{ policy.status }}</span></div>
+          @if (auth.isAdmin() && policy.status === 'DRAFT') {
+            <div class="inline-actions"><p-button label="Modifier" ariaLabel="Modifier" severity="secondary" [outlined]="true" [disabled]="busy()" (onClick)="editing.set(policy); activating.set(null)" />
+              <p-button label="Activer" ariaLabel="Activer" icon="pi pi-check" [disabled]="busy()" (onClick)="activating.set(policy); editing.set(null)" /></div>
+          }
+        </div>
+        <p>Approbation manuelle · {{ policy.manualApprovalRequired ? 'Requise' : 'Non requise' }} · Âge maximal · {{ policy.maxReportAgeHours ? policy.maxReportAgeHours + ' h' : 'Sans limite' }}</p>
+        <div class="table-wrap"><table><thead><tr><th>Métrique</th><th>Opérateur</th><th>Seuil</th></tr></thead>
+          <tbody>@for (rule of policy.rules; track rule.metric) { <tr><td>{{ metricInfo(rule.metric).label }}</td><td>{{ rule.operator }}</td><td>{{ rule.thresholdValue }}</td></tr> }</tbody>
+        </table></div>
+        <small class="muted">Créée par {{ policy.createdBy }} · {{ policy.createdAt }}</small>
+      </article>
+    } @empty { <div class="empty-state">{{ busy() ? 'Chargement…' : 'Aucune version de politique.' }}</div> }
+    <rg-pager [page]="page()" [pages]="Math.ceil(policies().length / size)" [total]="policies().length" (change)="page.set($event)" />
+  </section>
+} @else if (busy()) { <p role="status">Chargement de l’environnement…</p> }

@@ -1,6 +1,6 @@
 # ReleaseGuard Web
 
-La phase 1 fournit le socle Angular et la connexion réelle au Gateway. Les pages de gestion restent en préparation. Voir [la spécification](../FRONTEND_SPECIFICATION.md) pour les quatre phases.
+Les phases 1 et 2 fournissent le socle Angular, la connexion au Gateway et la gestion du catalogue. Les pages des phases suivantes restent en préparation. Voir [la spécification](../FRONTEND_SPECIFICATION.md) pour les quatre phases.
 
 ## Prérequis
 
@@ -11,12 +11,22 @@ La phase 1 fournit le socle Angular et la connexion réelle au Gateway. Les page
 
 ## Démarrage local
 
+Depuis la racine du dépôt, ./start-releaseguard.ps1 démarre la pile complète avec le fichier .env. Voir le README racine pour les options et l’arrêt des processus applicatifs.
+
+Pour lancer Angular seul avec les services déjà disponibles
+
 Depuis `frontend/`
 
 ~~~powershell
 npm ci
 npm start
 ~~~
+
+## Catalogue
+
+Les trois rôles peuvent consulter les applications, environnements et versions de politiques. ADMIN peut créer et modifier les applications et environnements, créer des tags et gérer les brouillons. Une activation demande confirmation et archive la version précédemment active. Les versions ACTIVE et ARCHIVED ne sont jamais éditables. Les règles vérifient les métriques uniques, les seuils, les opérateurs et les valeurs booléennes. Les erreurs du Gateway sont affichées dans le formulaire ou la page.
+
+La pagination des applications utilise l’API. Les API d’environnements et de politiques renvoient des listes, paginées côté navigateur. Les routes de gestion des releases, évaluations et simulations restent réservées aux phases suivantes.
 
 Ouvrir `http://localhost:4200`. Le proxy Angular transmet `/gateway/` au Gateway local. Le navigateur se connecte directement à Keycloak par Authorization Code avec PKCE S256. Les jetons sont conservés en mémoire par l’adaptateur et renouvelés avant les appels. Un rechargement vérifie la session SSO. La déconnexion termine la session Keycloak.
 
@@ -46,3 +56,9 @@ Pour la production, configurer des origines HTTPS et des URI Keycloak propres au
 ## Résultats de la phase 1
 
 Le build de production et les 4 tests unitaires ont réussi. Les essais Edge avec Keycloak 26.4.7, Gateway Spring Cloud, MySQL 8.0.46 et RabbitMQ 4.4.2 réels ont vérifié les trois rôles, le flux PKCE S256, l’appel HTTP du catalogue, les routes interdites et la déconnexion. Le script de configuration Keycloak a été vérifié en création puis en mise à jour du client sur un realm de test isolé. Les données de test ont été supprimées après l’essai.
+
+## Résultats de la phase 2
+
+Le build Angular a réussi et les 6 tests unitaires ont réussi. Les 4 tests Edge ont réussi avec Keycloak, MySQL, RabbitMQ et le Gateway réels, sur des bases et un vhost de test isolés. Le parcours catalogue a vérifié la pagination, la création et la modification d’une application et d’un environnement, la création d’un tag et son conflit de doublon, la validation des seuils, la modification d’un brouillon et l’activation avec archivage. Les comptes DEVELOPER et REVIEWER ont vérifié la lecture sans commandes de modification. Les bases et le vhost de test ont été supprimés après l’essai.
+
+Le démarrage complet par `start-releaseguard.ps1` a réussi, ainsi qu’un second démarrage réutilisant les services. Le frontend et le document de découverte Keycloak ont répondu 200. Le Gateway a répondu 401 sans jeton, directement et via le proxy Angular. Le test du catalogue n’exerce pas les échanges de messages RabbitMQ.

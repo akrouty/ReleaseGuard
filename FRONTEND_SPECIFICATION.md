@@ -17,6 +17,8 @@ La direction visuelle privilégie une barre latérale bleu nuit, un fond gris cl
 
 Chaque phase nécessite une validation avant de commencer la suivante. La phase 1 réserve les routes futures avec une page en préparation. Elle ne fournit pas les écrans de gestion des phases suivantes. Chart.js est installé pour les visualisations futures et aucun graphique fictif n’est affiché.
 
+La phase 2 fournit les écrans du catalogue. Les applications sont paginées par le serveur. Les listes d’environnements et de versions, non paginées par les API, sont paginées dans le navigateur. ADMIN crée et modifie les applications et environnements, crée les tags et gère les brouillons. L’activation archive la version précédemment active. Les versions ACTIVE et ARCHIVED restent consultables en lecture seule. Les trois rôles disposent des lectures prévues par le backend.
+
 ## Contrats et sécurité
 
 Les lectures utiles sont accessibles aux trois rôles. Les espaces Administration, Soumissions et Approbations apparaissent respectivement pour ADMIN, DEVELOPER et REVIEWER. Un utilisateur peut cumuler des rôles. Les guards améliorent la navigation, tandis que le serveur applique les droits effectifs.

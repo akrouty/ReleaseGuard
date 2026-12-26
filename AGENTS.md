@@ -43,6 +43,8 @@ Ce projet est académique et doit rester compréhensible par l'étudiant à la s
 
 ## Organisation actuelle
 
+La phase frontend 2 fournit le catalogue et les versions de politiques. Le script start-releaseguard.ps1 charge la configuration locale et réutilise les installations existantes. Les politiques ACTIVE et ARCHIVED restent en lecture seule dans l’interface.
+
 Le frontend Angular est autorisé par phases selon `FRONTEND_SPECIFICATION.md`. Conserver les contrôles d’accès côté serveur et ne développer les pages métier qu’après validation de leur phase.
 
 Les références restent à la racine. Le réacteur Maven et les services se trouvent dans `backend/`. Le frontend suit `FRONTEND_SPECIFICATION.md`. Le dossier `rapport/` reste réservé. Suivre les phases du cahier des charges avant de développer de nouveaux services.

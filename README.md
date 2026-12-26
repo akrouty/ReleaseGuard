@@ -1,5 +1,22 @@
 # ReleaseGuard
 
+## Démarrage local en une commande
+
+Depuis la racine sous Windows
+
+~~~powershell
+.\start-releaseguard.ps1
+~~~
+
+Le script charge .env dans les processus lancés, réutilise les services déjà à l’écoute et démarre les installations locales MySQL, RabbitMQ et Keycloak si nécessaire. Il construit les services Maven et lance Angular sur http://localhost:4200. Les journaux et identifiants de processus sont conservés dans .releaseguard-run/, ignoré par Git.
+
+~~~powershell
+.\start-releaseguard.ps1 -SkipBuild
+.\start-releaseguard.ps1 -StopApp
+~~~
+
+L’option -StopApp arrête uniquement les processus applicatifs lancés par le script. Les infrastructures restent en fonctionnement. Les paramètres -MySqlExe, -MySqlConfig et -KeycloakHome permettent de préciser les installations existantes. Le client Keycloak releaseguard-web doit être présent dans le realm. Si nécessaire, renseigner KC_ADMIN_USERNAME et KC_ADMIN_PASSWORD dans .env pour que le script puisse le créer. Les variables KC_BOOTSTRAP_ADMIN_USERNAME et KC_BOOTSTRAP_ADMIN_PASSWORD servent aussi de valeurs de repli.
+
 Le socle de la console Angular est décrit dans [frontend/README.md](frontend/README.md). Les quatre phases prévues figurent dans [FRONTEND_SPECIFICATION.md](FRONTEND_SPECIFICATION.md).
 
 Backend de gouvernance des releases. Les phases 0 Ã  4 couvrent le catalogue, les politiques, les preuves, les services techniques et lâ€™Ã©valuation asynchrone.
@@ -7,7 +24,7 @@ Backend de gouvernance des releases. Les phases 0 Ã  4 couvrent le catalogue, 
 ## Structure
 
 - `backend/` contient le rÃ©acteur Maven, les six services Spring Boot et les contrats dâ€™Ã©vÃ©nements partagÃ©s.
-- `frontend/` contient le socle Angular de la phase frontend 1. `rapport/` reste réservé.
+- `frontend/` contient la console Angular des phases frontend 1 et 2. `rapport/` reste réservé.
 - Les documents de rÃ©fÃ©rence restent Ã  la racine.
 
 ## PrÃ©requis et configuration

@@ -1,0 +1,31 @@
+<div class="page-heading flex items-center justify-between">
+  <div><div class="eyebrow">ESPACE DE TRAVAIL</div><h1>Catalogue</h1><p>Applications, environnements et politiques de validation.</p></div>
+  @if (auth.isAdmin()) { <p-button label="Nouvelle application" ariaLabel="Nouvelle application" icon="pi pi-plus" [disabled]="busy()" (onClick)="editing.set(true)" /> }
+</div>
+<rg-feedback [error]="error()" [notice]="notice()" />
+@if (editing() && auth.isAdmin()) {
+  <rg-application-form [tags]="tags()" [busy]="busy()" (save)="create($event)" (cancel)="editing.set(false)" />
+}
+<section class="content-panel catalog-section">
+  <div class="panel-heading"><div><h2>Applications</h2><p>Consultez les applications enregistrées.</p></div>
+    <p-button label="Actualiser" ariaLabel="Actualiser" icon="pi pi-refresh" severity="secondary" [outlined]="true" [disabled]="busy()" (onClick)="load(page())" />
+  </div>
+  <div class="table-wrap"><table><thead><tr><th>Application</th><th>Code</th><th>Tags</th><th>État</th></tr></thead>
+    <tbody>@for (app of data().content; track app.id) {
+      <tr><td><a class="table-link" [routerLink]="['/catalog', app.id]">{{ app.name }}</a></td><td>{{ app.code }}</td>
+        <td>{{ app.tags.join(', ') || '—' }}</td><td><span class="state-badge" [class.inactive]="!app.active">{{ app.active ? 'Active' : 'Inactive' }}</span></td></tr>
+    } @empty { <tr><td colspan="4" class="muted">{{ busy() ? 'Chargement…' : 'Aucune application.' }}</td></tr> }</tbody>
+  </table></div>
+  <rg-pager [page]="page()" [pages]="data().totalPages" [total]="data().totalElements" (change)="load($event)" />
+</section>
+<section class="content-panel catalog-section">
+  <div class="panel-heading"><div><h2>Tags</h2><p>Libellés disponibles pour les applications.</p></div></div>
+  <div class="panel-body"><div class="tag-options">@for (tag of tags(); track tag.id) { <span class="tag-chip">{{ tag.label }}</span> } @empty { <span class="muted">Aucun tag.</span> }</div>
+    @if (auth.isAdmin()) {
+      <form class="inline-form" (submit)="createTag(); $event.preventDefault()"><label> Nouveau tag <input pInputText [formControl]="tagForm" maxlength="255" /></label>
+        <p-button type="submit" label="Créer le tag" ariaLabel="Créer le tag" icon="pi pi-plus" [disabled]="busy()" />
+      </form>
+      @if (tagForm.touched && tagForm.invalid) { <small class="field-error">Saisissez un libellé de 1 à 255 caractères.</small> }
+    }
+  </div>
+</section>

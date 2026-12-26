@@ -50,6 +50,7 @@ export class AuthService {
   }
 
   hasAnyRole(roles: readonly Role[]): boolean { return roles.some(role => this.roles().includes(role)); }
+  isAdmin(): boolean { return this.hasAnyRole(['ADMIN']); }
 
   async login(): Promise<void> {
     try {

@@ -30,3 +30,4 @@ application-local.yml
 application-local.yaml
 __pycache__/
 *.pyc
+.releaseguard-run/

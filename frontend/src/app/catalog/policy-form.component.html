@@ -1,0 +1,21 @@
+<form class="catalog-form" [formGroup]="form" (ngSubmit)="submit()">
+  <h2>{{ policy() ? 'Modifier le brouillon V' + policy()!.version : 'Nouvelle version de politique' }}</h2>
+  <label class="check-label"><input type="checkbox" formControlName="manualApprovalRequired" /> Approbation manuelle requise</label>
+  <label>Âge maximal des rapports en heures, facultatif <input type="number" min="1" step="1" formControlName="maxReportAgeHours" /></label>
+  <fieldset formArrayName="rules"><legend>Règles de validation</legend>
+    @for (rule of rules.controls; track rule; let i = $index) {
+      <div class="rule-row" [formGroupName]="i">
+        <label>Métrique <select formControlName="metric" (change)="changeMetric(i)">
+          @for (metric of metrics; track metric.value) { <option [value]="metric.value">{{ metric.label }}</option> }
+        </select></label>
+        <label>Opérateur <span class="readonly-field">{{ metricInfo(rule.controls.metric.value).operator }}</span></label>
+        <label>Seuil <input type="number" formControlName="thresholdValue" min="0" step="any" [readonly]="!!metricInfo(rule.controls.metric.value).boolean" /></label>
+        <p-button type="button" icon="pi pi-trash" ariaLabel="Retirer la règle" severity="secondary" [outlined]="true" [disabled]="rules.length === 1" (onClick)="remove(i)" />
+      </div>
+    }
+    <p-button type="button" label="Ajouter une règle" ariaLabel="Ajouter une règle" icon="pi pi-plus" severity="secondary" [outlined]="true" [disabled]="rules.length >= 6" (onClick)="add()" />
+  </fieldset>
+  @for (error of errors(); track error) { <small class="field-error" role="alert">{{ error }}</small> }
+  <div class="inline-actions"><p-button type="submit" label="Enregistrer le brouillon" ariaLabel="Enregistrer le brouillon" icon="pi pi-check" [disabled]="busy()" />
+    <p-button type="button" label="Annuler" ariaLabel="Annuler" severity="secondary" [outlined]="true" (onClick)="cancel.emit()" /></div>
+</form>
