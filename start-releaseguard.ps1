@@ -2,6 +2,7 @@
 param(
     [switch]$SkipBuild,
     [switch]$StopApp,
+    [string]$MySqlService = 'MySQL-Restored',
     [string]$MySqlExe = (Join-Path $env:LOCALAPPDATA 'Programs\MySQL-8.0.46\bin\mysqld.exe'),
     [string]$MySqlConfig = (Join-Path $env:LOCALAPPDATA 'RestoredDatabases\MySQL\my.ini'),
     [string]$KeycloakHome = 'D:\FA\keycloak-26.4.7\keycloak-26.4.7'
@@ -19,6 +20,7 @@ function Save-ProcessState {
     ConvertTo-Json -InputObject @($managed) -Depth 4 | Set-Content -LiteralPath $stateFile -Encoding UTF8
 }
 function Test-ManagedProcess($entry) {
+    if (!$entry -or !$entry.pid -or !$entry.started) { return $false }
     $process = Get-Process -Id $entry.pid -ErrorAction SilentlyContinue
     return $null -ne $process -and $process.StartTime.ToUniversalTime().Ticks.ToString() -eq $entry.started
 }
@@ -112,7 +114,41 @@ if (!(Test-LocalPort 3306)) {
     if (!(Test-Path -LiteralPath $MySqlExe) -or !(Test-Path -LiteralPath $MySqlConfig)) {
         throw 'Existing MySQL installation or configuration not found. Supply -MySqlExe and -MySqlConfig.'
     }
-    Start-ManagedProcess 'mysql' $MySqlExe ('--defaults-file="' + $MySqlConfig + '" --console') 'infrastructure'
+    $service = Get-Service -Name $MySqlService -ErrorAction SilentlyContinue
+    $startConsole = !$service
+    if ($service) {
+        # Never start a second server against a data directory owned by a running service.
+        if ($service.Status -eq 'Stopped') {
+            try {
+                Start-Service -Name $MySqlService -ErrorAction Stop
+                Write-Host "Started Windows service $MySqlService."
+            } catch {
+                $cause = $_.Exception.GetBaseException()
+                if (!($cause -is [System.ComponentModel.Win32Exception]) -or $cause.NativeErrorCode -ne 5) { throw }
+                # A non-administrator may not have SERVICE_START permission. Use the same
+                # executable and configuration only after checking the service registration.
+                $registered = Get-CimInstance Win32_Service -Filter ("Name='" + $MySqlService.Replace("'", "''") + "'")
+                $path = $registered.PathName
+                $exeMatch = [regex]::Match($path, '^\s*(?:"([^"]+)"|(\S+))')
+                $iniMatch = [regex]::Match($path, '--defaults-file=(?:"([^"]+)"|(\S+))', 'IgnoreCase')
+                $registeredExe = if ($exeMatch.Groups[1].Success) { $exeMatch.Groups[1].Value } else { $exeMatch.Groups[2].Value }
+                $registeredIni = if ($iniMatch.Groups[1].Success) { $iniMatch.Groups[1].Value } else { $iniMatch.Groups[2].Value }
+                if (!$exeMatch.Success -or !$iniMatch.Success -or
+                    [IO.Path]::GetFullPath($registeredExe) -ne [IO.Path]::GetFullPath($MySqlExe) -or
+                    [IO.Path]::GetFullPath($registeredIni) -ne [IO.Path]::GetFullPath($MySqlConfig) -or
+                    (Get-Service -Name $MySqlService).Status -ne 'Stopped') {
+                    throw "Cannot start $MySqlService without permission. Start the service as administrator."
+                }
+                Write-Host "No permission to start $MySqlService; using its existing MySQL configuration in console mode."
+                $startConsole = $true
+            }
+        } else {
+            Write-Host "Waiting for Windows service $MySqlService."
+        }
+    }
+    if ($startConsole) {
+        Start-ManagedProcess 'mysql' $MySqlExe ('--defaults-file="' + $MySqlConfig + '" --console') 'infrastructure'
+    }
     Wait-LocalPort 3306
 } else { Write-Host 'Reusing MySQL on port 3306.' }
 if (!(Test-LocalPort ([int]$env:RABBIT_PORT))) {

@@ -4,7 +4,9 @@
 
 ```mermaid
 flowchart TD
-    C[Postman ou Swagger] -->|OIDC| K[Keycloak]
+    B[Console Angular] -->|OIDC Code + PKCE| K[Keycloak]
+    B -->|Bearer JWT via proxy local| G[Gateway]
+    C[Postman ou Swagger] -->|OIDC| K
     C -->|Bearer JWT| G[Gateway]
     G -. découverte .-> D[Eureka]
     F[Config Server] -. configuration .-> G

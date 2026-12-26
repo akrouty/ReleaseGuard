@@ -1,12 +1,12 @@
 # ReleaseGuard Web
 
-Les phases 1 et 2 fournissent le socle Angular, la connexion au Gateway et la gestion du catalogue. Les pages des phases suivantes restent en préparation. Voir [la spécification](../FRONTEND_SPECIFICATION.md) pour les quatre phases.
+Les phases F1 à F4 fournissent la connexion au Gateway, le catalogue, les releases, les évaluations, les approbations, le tableau de bord et les simulations. Voir [la spécification](../FRONTEND_SPECIFICATION.md) pour les quatre phases.
 
 ## Prérequis
 
 - Node.js 24.21.0 et npm 11.19.0 ont été utilisés. Angular 21 accepte Node 20.19+, 22.12+ ou 24 selon les plages de sa [matrice officielle](https://angular.dev/reference/versions), ainsi que TypeScript 5.9 et RxJS 7.8.
 - Angular 21.2.28, CLI et build 21.2.34, CDK 21.2.14 et PrimeNG Community 21.1.10 ont été contrôlés par npm. Tailwind 4.3.5 utilise le plugin PrimeUI 0.6.1 selon la [documentation PrimeNG](https://v21.primeng.org/tailwind).
-- PrimeIcons 8.1.0, Chart.js 4.6.4 et `keycloak-js` 26.2.5 sont verrouillés dans `package-lock.json`. Chart.js reste disponible pour une phase ultérieure.
+- PrimeIcons 8.1.0, Chart.js 4.6.4 et `keycloak-js` 26.2.5 sont verrouillés dans `package-lock.json`. Chart.js affiche les statistiques réelles du tableau de bord et des simulations.
 - Keycloak, Gateway et les services backend réels doivent être démarrés selon le [README racine](../README.md). Le développement utilise `http://localhost:8080` pour Keycloak et le Gateway sur le port 8888.
 
 ## Démarrage local
