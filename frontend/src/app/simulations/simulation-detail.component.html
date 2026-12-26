@@ -1,0 +1,53 @@
+<div class="breadcrumbs"><a routerLink="/simulations">Simulations</a><i class="pi pi-angle-right" aria-hidden="true"></i><span>Détail</span></div>
+<rg-feedback [error]="error()" />
+@if (run(); as r) {
+  <div class="page-heading"><div><div class="eyebrow">WHAT-IF</div><h1>Simulation #{{ r.id }}</h1>
+    <p>Application {{ r.applicationId }} · Environnement {{ r.environmentId }} · {{ r.createdAt }}</p></div></div>
+  <section class="content-panel catalog-section"><div class="panel-body">
+    <div class="detail-grid"><div><span class="card-label">Référence</span>V{{ r.baseline.version }} · {{ r.baseline.status }}</div>
+      <div><span class="card-label">Candidate</span>V{{ r.candidate.version }} · {{ r.candidate.status }}</div>
+      <div><span class="card-label">Période</span>{{ r.periodFrom }} → {{ r.periodTo }}</div>
+      <div><span class="card-label">Échantillon</span>{{ r.sampleSize }} / {{ r.matchingCount }} · limite {{ r.sampleLimit }} @if (r.truncated) { <span class="state-badge draft">Limité</span> }</div>
+    </div>
+    <details class="chart-data"><summary>Règles des politiques comparées</summary>
+      <div class="detail-grid">@for (p of [r.baseline, r.candidate]; track $index) {
+        <div><h2>{{ $index === 0 ? 'Référence' : 'Candidate' }} · V{{ p.version }}</h2>
+          <ul>@for (rule of p.rules; track rule.metric) { <li>{{ rule.metric }} {{ rule.operator }} {{ rule.thresholdValue }}</li> }</ul></div>
+      }</div>
+    </details>
+  </div></section>
+  <div class="summary-grid dashboard-grid">
+    <section class="summary-card"><div><span class="card-label">PASS vers non-PASS</span><strong>{{ r.passToNonPass }}</strong></div></section>
+    <section class="summary-card"><div><span class="card-label">Non-PASS vers PASS</span><strong>{{ r.nonPassToPass }}</strong></div></section>
+    <section class="summary-card"><div><span class="card-label">Verdicts modifiés</span><strong>{{ r.changedVerdicts }}</strong></div></section>
+    <section class="summary-card"><div><span class="card-label">Releases impactées</span><strong>{{ r.impactedReleases }} / {{ r.distinctReleases }}</strong></div></section>
+  </div>
+  <section class="content-panel catalog-section"><div class="panel-heading"><div><h2>Comparaison des verdicts</h2><p>Rejeu des mêmes preuves historiques.</p></div></div>
+    <div class="panel-body"><rg-count-chart title="Verdicts par politique" [labels]="labels" [series]="series()" /></div>
+    @if (blocking().length) { <div class="table-wrap"><table><thead><tr><th>Règle bloquante</th><th>Référence</th><th>Candidate</th></tr></thead>
+      <tbody>@for (b of blocking(); track b.metric) { <tr><td>{{ b.metric }}</td><td>{{ b.baseline }}</td><td>{{ b.candidate }}</td></tr> }</tbody></table></div> }
+  </section>
+  <section class="content-panel catalog-section"><div class="panel-heading"><div><h2>Transitions de verdicts</h2>
+    <p>Nombre de demandes pour chaque type de transition dans l’échantillon.</p></div></div>
+    <div class="panel-body"><rg-count-chart title="Transitions des verdicts" [labels]="transitionLabels" [series]="transitionSeries()" /></div>
+  </section>
+  <section class="content-panel catalog-section"><div class="panel-heading"><div><h2>Résultats détaillés</h2><p>La simulation ne modifie aucune décision réelle.</p></div></div>
+    @for (item of items(); track item.id) {
+      <article class="policy-item"><div class="policy-heading"><h2>Évaluation <a class="table-link" [routerLink]="['/evaluations', item.historicalEvaluationId]">#{{ item.historicalEvaluationId }}</a></h2>
+        <span class="state-badge" [class.draft]="item.transition !== 'UNCHANGED'">{{ transitionLabel[item.transition] || item.transition }}</span></div>
+        <p>Verdict historique {{ item.historicalVerdict }} · Référence {{ item.baselineVerdict }} → Candidate {{ item.candidateVerdict }}</p>
+        <small class="muted">{{ item.requestedAt }} · Release {{ item.releaseId }}</small>
+        <details class="chart-data"><summary>Comparer les règles</summary>
+          <div class="detail-grid">@for (rules of [item.baselineResults, item.candidateResults]; track $index) {
+            <div><h3>{{ $index === 0 ? 'Référence' : 'Candidate' }}</h3>
+              @for (rule of rules; track rule.metric) { <p><strong>{{ ruleText(rule) }}</strong><br />
+                {{ rule.operator }} {{ rule.expected }} · observé {{ rule.observed ?? '—' }}
+                @if (rule.recommendation) { <br />Recommandation · {{ rule.recommendation }} }</p> }
+            </div>
+          }</div>
+        </details>
+      </article>
+    } @empty { <div class="empty-state">Aucune évaluation dans cet échantillon.</div> }
+    <rg-pager [page]="page()" [pages]="pages()" [total]="total()" (change)="load($event)" />
+  </section>
+}

@@ -26,7 +26,13 @@ npm start
 
 Les trois rôles peuvent consulter les applications, environnements et versions de politiques. ADMIN peut créer et modifier les applications et environnements, créer des tags et gérer les brouillons. Une activation demande confirmation et archive la version précédemment active. Les versions ACTIVE et ARCHIVED ne sont jamais éditables. Les règles vérifient les métriques uniques, les seuils, les opérateurs et les valeurs booléennes. Les erreurs du Gateway sont affichées dans le formulaire ou la page.
 
-La pagination des applications utilise l’API. Les API d’environnements et de politiques renvoient des listes, paginées côté navigateur. Les simulations restent réservées à F4.
+La pagination des applications utilise l’API. Les API d’environnements et de politiques renvoient des listes, paginées côté navigateur.
+
+## Tableau de bord et simulations
+
+La vue d’ensemble affiche les totaux réels des applications, releases, demandes et évaluations. Le graphique des verdicts porte sur les 100 dernières évaluations par identifiant au maximum. Les données du graphique sont également disponibles sous forme de tableau.
+
+ADMIN et REVIEWER peuvent créer une simulation depuis Simulations. Choisir une application, son environnement, les versions de référence et candidate, la période et la limite de 1 à 500. Les dates saisies sont locales et envoyées en UTC. Le début est inclus, la fin exclue. Les versions DRAFT et ARCHIVED sont utilisables. Les résultats montrent la taille de l’échantillon, les transitions, les règles et les recommandations. Les trois rôles peuvent consulter les simulations enregistrées. Le backend conserve les décisions historiques et les politiques actives.
 
 ## Releases et décisions
 
@@ -76,3 +82,7 @@ Le démarrage complet par `start-releaseguard.ps1` a réussi, ainsi qu’un seco
 Le build Angular et les 9 tests unitaires ont réussi. Les 6 tests Edge ont réussi avec Keycloak, MySQL, RabbitMQ et le Gateway réels sur des bases et un vhost isolés. Les parcours ont couvert la création d’une release, l’import JSON par saisie et fichier, le suivi asynchrone, les résultats PASS et FAIL, les recommandations, l’approbation et le refus commentés. Un compte cumulant DEVELOPER et REVIEWER a été empêché de revoir sa propre demande, dans l’interface et par le serveur. Un REVIEWER seul a reçu 403 à la création d’une release.
 
 Le serveur refuse une deuxième demande pour la même combinaison release, bundle, environnement et politique. Importer un nouveau bundle ou utiliser une autre combinaison pour une nouvelle demande. Les ressources temporaires d’intégration ont été supprimées après validation.
+
+## Résultats de la phase 4
+
+Le build Angular et les 18 tests unitaires ont réussi. Les 7 tests Edge ont réussi avec Keycloak, MySQL, RabbitMQ et le Gateway réels, sur des bases et un vhost isolés. Le scénario What-if a comparé une politique active et un brouillon sur deux évaluations parmi trois. Il a obtenu une transition PASS vers non-PASS et vérifié les données des graphiques, les recommandations et la limite d’échantillonnage. ADMIN et REVIEWER ont créé des simulations. DEVELOPER a reçu 403 à la création. Les évaluations, demandes et politiques sont restées inchangées. Le menu mobile et sa fermeture au clavier ont été vérifiés. Les ressources temporaires ont été supprimées.

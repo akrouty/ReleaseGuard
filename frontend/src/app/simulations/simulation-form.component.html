@@ -1,0 +1,27 @@
+<form class="catalog-form" [formGroup]="form" (ngSubmit)="submit()">
+  <h2>Nouvelle simulation</h2>
+  <rg-feedback [error]="error()" />
+  <label>Application <select formControlName="applicationId" aria-label="Application">
+    <option [ngValue]="0">Sélectionner</option>
+    @for (a of apps(); track a.id) { <option [ngValue]="a.id">{{ a.name }} · {{ a.code }}</option> }
+  </select></label>
+  <rg-pager [page]="page()" [pages]="pages()" [total]="total()" (change)="loadApps($event)" />
+  <label>Environnement <select formControlName="environmentId" aria-label="Environnement">
+    <option [ngValue]="0">Sélectionner</option>@for (e of envs(); track e.id) { <option [ngValue]="e.id">{{ e.name }}</option> }
+  </select></label>
+  <div class="detail-grid">
+    <label>Politique de référence <select formControlName="baselineId" aria-label="Politique de référence">
+      <option [ngValue]="0">Sélectionner</option>@for (p of policies(); track p.id) { <option [ngValue]="p.id">V{{ p.version }} · {{ p.status }}</option> }
+    </select></label>
+    <label>Politique candidate <select formControlName="candidateId" aria-label="Politique candidate">
+      <option [ngValue]="0">Sélectionner</option>@for (p of policies(); track p.id) { <option [ngValue]="p.id">V{{ p.version }} · {{ p.status }}</option> }
+    </select></label>
+    <label>Début inclus <input type="datetime-local" formControlName="from" /></label>
+    <label>Fin exclue <input type="datetime-local" formControlName="to" /></label>
+    <label>Limite d’échantillonnage <input type="number" min="1" max="500" step="1" formControlName="limit" /></label>
+  </div>
+  <p>Dates dans votre fuseau local, transmises en UTC. Les versions DRAFT et ARCHIVED sont autorisées pour la simulation.</p>
+  @if (form.touched && form.invalid) { <small class="field-error" role="alert">Complétez les champs et choisissez une limite de 1 à 500.</small> }
+  <div class="inline-actions"><p-button type="submit" label="Lancer la simulation" ariaLabel="Lancer la simulation" [disabled]="busy()" />
+    <p-button type="button" label="Annuler" ariaLabel="Annuler" severity="secondary" [outlined]="true" (onClick)="cancel.emit()" /></div>
+</form>

@@ -1,7 +1,11 @@
 <div class="app-layout">
-  @if (menuOpen()) { <button class="menu-backdrop" aria-label="Fermer le menu" (click)="closeMenu()"></button> }
-  <aside class="sidebar" [class.is-open]="menuOpen()" aria-label="Navigation principale">
+  <a class="skip-link" href="#main-content">Aller au contenu</a>
+  @if (menuOpen()) { <button class="menu-backdrop" tabindex="-1" aria-label="Fermer le menu" (click)="closeMenu()"></button> }
+  <aside #sidebar id="main-navigation" class="sidebar" [class.is-open]="menuOpen()"
+    [attr.inert]="isMobile() && !menuOpen() ? '' : null" [attr.role]="isMobile() && menuOpen() ? 'dialog' : null"
+    [attr.aria-modal]="isMobile() && menuOpen() ? 'true' : null" aria-label="Navigation principale">
     <div class="sidebar-brand"><rg-brand /></div>
+    <button class="sidebar-close" type="button" (click)="closeMenu()">Fermer le menu</button>
     <div class="sidebar-label">ESPACE DE TRAVAIL</div>
     <nav class="nav-list">
       @for (link of mainLinks; track link.path) {
@@ -22,9 +26,10 @@
     }
     <div class="sidebar-footer"><span class="footer-dot"></span><span>Gouvernance DevSecOps</span></div>
   </aside>
-  <div class="main-column">
+  <div class="main-column" [attr.inert]="isMobile() && menuOpen() ? '' : null">
     <header class="topbar">
-      <button class="mobile-menu" aria-label="Ouvrir le menu" (click)="menuOpen.set(true)"><i class="pi pi-bars"></i></button>
+      <button #menuButton class="mobile-menu" aria-label="Ouvrir le menu" aria-controls="main-navigation"
+        [attr.aria-expanded]="menuOpen()" (click)="openMenu()"><i class="pi pi-bars" aria-hidden="true"></i></button>
       <div class="topbar-title"><i class="pi pi-building" aria-hidden="true"></i><span>Console de gouvernance</span></div>
       <div class="account">
         <span class="avatar">{{ auth.initials() }}</span>
@@ -32,6 +37,6 @@
         <p-button icon="pi pi-sign-out" severity="secondary" [text]="true" ariaLabel="Se déconnecter" (onClick)="auth.logout()" />
       </div>
     </header>
-    <main class="page-content"><router-outlet /></main>
+    <main id="main-content" class="page-content" tabindex="-1"><router-outlet /></main>
   </div>
 </div>

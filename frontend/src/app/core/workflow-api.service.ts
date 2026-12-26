@@ -33,6 +33,6 @@ export class WorkflowApi {
   review(id: number, decision: Decision, comment: string) {
     return this.http.post<Approval>(this.release + '/submissions/' + id + '/approval', { decision, comment });
   }
-  evaluations(page = 0) { return this.http.get<Page<Evaluation>>(this.evaluation + '/evaluations', { params: { page, size: 10 } }); }
+  evaluations(page = 0, size = 10) { return this.http.get<Page<Evaluation>>(this.evaluation + '/evaluations', { params: { page, size } }); }
   evaluationById(id: number) { return this.http.get<Evaluation>(this.evaluation + '/evaluations/' + id); }
 }

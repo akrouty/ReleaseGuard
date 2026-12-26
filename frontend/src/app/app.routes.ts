@@ -3,7 +3,6 @@ import { authGuard, roleGuard } from './core/guards';
 import { ShellComponent } from './layout/shell.component';
 import { LoginComponent } from './pages/login.component';
 import { OverviewComponent } from './pages/overview.component';
-import { PlannedPageComponent } from './pages/planned-page.component';
 import { ForbiddenComponent } from './pages/forbidden.component';
 import { CatalogComponent } from './catalog/catalog.component';
 import { ApplicationComponent } from './catalog/application.component';
@@ -12,6 +11,8 @@ import { WorkListComponent } from './workflow/work-list.component';
 import { ReleaseDetailComponent } from './workflow/release-detail.component';
 import { SubmissionDetailComponent } from './workflow/submission-detail.component';
 import { EvaluationDetailComponent } from './workflow/evaluation-detail.component';
+import { SimulationsComponent } from './simulations/simulations.component';
+import { SimulationDetailComponent } from './simulations/simulation-detail.component';
 
 export const routes: Routes = [
   { path: 'login', component: LoginComponent },
@@ -27,7 +28,8 @@ export const routes: Routes = [
     { path: 'evaluations/:id', component: EvaluationDetailComponent },
     { path: 'work/submissions', component: WorkListComponent, data: { mode: 'submissions' } },
     { path: 'work/submissions/:id', component: SubmissionDetailComponent },
-    { path: 'simulations', component: PlannedPageComponent, data: { title: 'Simulations' } },
+    { path: 'simulations', component: SimulationsComponent },
+    { path: 'simulations/:id', component: SimulationDetailComponent },
     { path: 'administration', component: CatalogComponent, canActivate: [roleGuard], data: { roles: ['ADMIN'] } },
     { path: 'submissions', component: WorkListComponent, canActivate: [roleGuard], data: { mode: 'submissions', roles: ['DEVELOPER'] } },
     { path: 'approvals', component: WorkListComponent, canActivate: [roleGuard], data: { mode: 'approvals', roles: ['REVIEWER'] } },

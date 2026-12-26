@@ -1,0 +1,24 @@
+<div class="page-heading"><div><div class="eyebrow">ESPACE DE TRAVAIL</div><h1>Simulations</h1>
+  <p>Comparez deux politiques sur les preuves historiques.</p></div>
+  @if (auth.hasAnyRole(['ADMIN', 'REVIEWER'])) {
+    <p-button label="Nouvelle simulation" ariaLabel="Nouvelle simulation" icon="pi pi-plus" [disabled]="busy()" (onClick)="creating.set(true)" />
+  }
+</div>
+<rg-feedback [error]="error()" />
+@if (creating() && auth.hasAnyRole(['ADMIN', 'REVIEWER'])) {
+  <rg-simulation-form (created)="created($event)" (cancel)="creating.set(false)" />
+}
+<section class="content-panel catalog-section">
+  <div class="panel-heading"><div><h2>Historique des simulations</h2><p>Les décisions réelles restent inchangées.</p></div>
+    <p-button label="Actualiser" ariaLabel="Actualiser" severity="secondary" [outlined]="true" [disabled]="busy()" (onClick)="load(page())" /></div>
+  <div class="table-wrap"><table><thead><tr><th scope="col">Simulation</th><th scope="col">Périmètre</th><th scope="col">Politiques</th><th scope="col">Échantillon</th><th scope="col">Changements</th></tr></thead>
+    <tbody>@for (run of runs(); track run.id) {
+      <tr><td><a class="table-link" [routerLink]="['/simulations', run.id]">#{{ run.id }}</a><small class="table-sub">{{ run.createdAt }}</small></td>
+        <td>Application {{ run.applicationId }} · Env. {{ run.environmentId }}</td>
+        <td>V{{ run.baseline.version }} → V{{ run.candidate.version }}</td>
+        <td>{{ run.sampleSize }} / {{ run.matchingCount }} @if (run.truncated) { <span class="state-badge draft">Limité</span> }</td>
+        <td>{{ run.changedVerdicts }}</td></tr>
+    } @empty { <tr><td colspan="5" class="muted">{{ busy() ? 'Chargement…' : 'Aucune simulation.' }}</td></tr> }</tbody>
+  </table></div>
+  <rg-pager [page]="page()" [pages]="pages()" [total]="total()" (change)="load($event)" />
+</section>
