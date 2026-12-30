@@ -1,6 +1,6 @@
 # ReleaseGuard Web
 
-Les phases F1 à F4 fournissent la connexion au Gateway, le catalogue, les releases, les évaluations, les approbations, le tableau de bord et les simulations. Voir [la spécification](../FRONTEND_SPECIFICATION.md) pour les quatre phases.
+Les phases F1 à F4 fournissent la connexion au Gateway, le catalogue, les releases, les évaluations, les approbations, le tableau de bord et les simulations. Voir le [README racine](../README.md) pour la présentation du produit.
 
 ## Prérequis
 
@@ -38,7 +38,7 @@ ADMIN et REVIEWER peuvent créer une simulation depuis Simulations. Choisir une 
 
 Avec DEVELOPER, ouvrir Releases, créer une release avec son SHA de 40 caractères, puis importer un fichier JSON ou coller son contenu. Le bundle contient `pipelineProvider`, `pipelineRunId`, `commitSha` et `reports`. Chaque rapport contient `reportType`, le même `pipelineRunId` et `commitSha`, `producedAt` au format ISO 8601 et `data`. Le SHA doit correspondre à la release. Les types et champs acceptés sont BUILD avec `success`, DEPENDENCY_SCAN avec `completed`, CODE_QUALITY avec `coveragePercent`, SECURITY_SCAN avec `criticalCount` et `highCount`, UNIT_TESTS avec `total` et `passed`.
 
-Sélectionner le bundle et l’environnement pour soumettre. La page de demande suit l’état et donne accès au résultat détaillé dès qu’il existe. REVIEWER utilise Approbations ou le lien d’une demande pour enregistrer une décision commentée. Une demande personnelle ou bloquée ne peut pas être approuvée. Les historiques sont paginés par le serveur. Les vues d’approbation et de release filtrent les éléments de chaque page reçue, puisque l’API ne propose pas ces filtres.
+Sélectionner le bundle et l’environnement pour soumettre. La page de demande suit l’état et donne accès au résultat détaillé dès qu’il existe. REVIEWER utilise Approbations ou le lien d’une demande pour enregistrer une décision commentée. Une demande personnelle ou bloquée ne peut pas être approuvée. Les historiques sont paginés par le serveur. Les vues d’approbation et de release filtrent les éléments de chaque page reçue, puisque l’API ne propose pas ces filt.
 
 Ouvrir `http://localhost:4200`. Le proxy Angular transmet `/gateway/` au Gateway local. Le navigateur se connecte directement à Keycloak par Authorization Code avec PKCE S256. Les jetons sont conservés en mémoire par l’adaptateur et renouvelés avant les appels. Un rechargement vérifie la session SSO. La déconnexion termine la session Keycloak.
 
